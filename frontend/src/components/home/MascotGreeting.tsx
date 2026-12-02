@@ -252,7 +252,11 @@ export default function MascotGreeting() {
       >
         {/* Speech Bubble (staggered smooth blur-to-clear pop-in after mascot slides in) */}
         <div
-          className={`pointer-events-auto relative max-w-[185px] sm:max-w-[210px] rounded-2xl border px-3 py-2.5 shadow-xl backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${isVisible ? 'delay-150 translate-y-0 opacity-100 blur-none' : 'translate-y-2 opacity-0 blur-sm'} ${isDark
+          className={`relative max-w-[185px] sm:max-w-[210px] rounded-2xl border px-3 py-2.5 shadow-xl backdrop-blur-md transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            isVisible
+              ? 'pointer-events-auto delay-150 translate-y-0 opacity-100 blur-none'
+              : 'pointer-events-none translate-y-2 opacity-0 blur-sm'
+          } ${isDark
             ? 'bg-[#240E0C]/95 border-[#60241E] text-stone-100 shadow-black/50'
             : 'bg-white/95 border-amber-200 text-stone-800 shadow-stone-900/10'
             }`}
@@ -310,7 +314,10 @@ export default function MascotGreeting() {
         <Link
           to="/menu"
           aria-label="Lihat Menu Pawon Hara"
-          className="pointer-events-auto shrink-0 block group focus:outline-none"
+          tabIndex={isVisible ? 0 : -1}
+          className={`shrink-0 block group focus:outline-none ${
+            isVisible ? 'pointer-events-auto' : 'pointer-events-none'
+          }`}
         >
           <img
             src={MascotPawonImg}
