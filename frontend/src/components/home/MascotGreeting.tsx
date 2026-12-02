@@ -34,7 +34,6 @@ export default function MascotGreeting() {
   const [isHovered, setIsHovered] = useState(false)
   const [greetingIndex, setGreetingIndex] = useState(() => getRandomGreetingIndex())
   const [smokeKey, setSmokeKey] = useState(0)
-  const [smokeMode, setSmokeMode] = useState<'in' | 'out'>('in')
   const [displayedText, setDisplayedText] = useState('')
   const [isTyping, setIsTyping] = useState(true)
 
@@ -45,7 +44,6 @@ export default function MascotGreeting() {
     let inEffectTimer: ReturnType<typeof setTimeout> | null = null
 
     const triggerAppear = () => {
-      setSmokeMode('in')
       setSmokeKey((k) => k + 1)
       inEffectTimer = setTimeout(() => {
         setIsVisible(true)
@@ -71,7 +69,6 @@ export default function MascotGreeting() {
     if (!isVisible || isDismissed || isHovered) return
 
     const hideTimer = setTimeout(() => {
-      setSmokeMode('out')
       setSmokeKey((k) => k + 1)
       setIsVisible(false)
     }, 5000)
