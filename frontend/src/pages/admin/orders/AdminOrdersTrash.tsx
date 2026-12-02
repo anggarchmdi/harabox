@@ -5,7 +5,6 @@ import {
   ArrowLeft,
   Calendar,
   Clock,
-  Info,
   RefreshCw,
   RotateCcw,
   Search,
@@ -17,7 +16,6 @@ import { toast } from 'sonner'
 import { ordersService } from '../../../services/orders.service'
 import type { Order } from '../../../types/orders'
 import { useThemeStore } from '../../../stores/theme.store'
-import { useAuthStore } from '../../../stores/auth.store'
 import useDebounce from '../../../hooks/useDebounce'
 import PageLoader from '../../../components/ui/PageLoader'
 import Pagination from '../../../components/ui/Pagination'
@@ -89,8 +87,6 @@ function getRetentionInfo(deletedAt?: string | null) {
 
 export default function AdminOrdersTrash() {
   const isDark = useThemeStore((state) => state.theme === 'dark')
-  const user = useAuthStore((state) => state.user)
-  const isSuperAdmin = user?.role === 'super_admin'
   const queryClient = useQueryClient()
 
   const [page, setPage] = useState(1)
@@ -239,27 +235,6 @@ export default function AdminOrdersTrash() {
               <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} />
               <span>Segarkan</span>
             </button>
-          </div>
-        </div>
-
-        {/* Retention Info Banner */}
-        <div
-          className={`flex items-start gap-3 rounded-2xl border px-4 py-3 text-xs ${
-            isDark
-              ? 'border-amber-900/40 bg-amber-950/20 text-amber-200/90'
-              : 'border-amber-200/80 bg-amber-50/70 text-amber-900'
-          }`}
-        >
-          <Info size={16} className="shrink-0 mt-0.5 text-amber-500" />
-          <div className="space-y-0.5">
-            <p className="font-semibold">
-              Info Pemulihan & Hak Akses:
-            </p>
-            <p className={isDark ? 'text-amber-200/75' : 'text-amber-800/90'}>
-              Semua admin dapat memulihkan (rollback) pesanan dalam 7 hari. Penghapusan permanen
-              sebelum 7 hari hanya dapat dilakukan oleh Super Admin, atau akan dibersihkan otomatis
-              setelah 7 hari.
-            </p>
           </div>
         </div>
 
@@ -502,21 +477,19 @@ export default function AdminOrdersTrash() {
                                 <span>Pulihkan</span>
                               </button>
 
-                              {isSuperAdmin && (
-                                <button
-                                  type="button"
-                                  onClick={() => setOrderToForceDelete(order)}
-                                  className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition active:scale-95 cursor-pointer ${
-                                    isDark
-                                      ? 'border-rose-800/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/50'
-                                      : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                                  }`}
-                                  title="Hapus permanen (Khusus Super Admin)"
-                                >
-                                  <Trash2 size={12} />
-                                  <span className="hidden xl:inline">Hapus Permanen</span>
-                                </button>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => setOrderToForceDelete(order)}
+                                className={`inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-[11px] font-bold transition active:scale-95 cursor-pointer ${
+                                  isDark
+                                    ? 'border-rose-800/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/50'
+                                    : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                                }`}
+                                title="Hapus permanen"
+                              >
+                                <Trash2 size={12} />
+                                <span className="hidden xl:inline">Hapus Permanen</span>
+                              </button>
                             </div>
                           </td>
                         </tr>
@@ -592,7 +565,7 @@ export default function AdminOrdersTrash() {
                         <span>Dihapus pada: {formatDateTime(order.deleted_at)}</span>
                       </div>
 
-                      <div className={`grid gap-2 ${isSuperAdmin ? 'grid-cols-2' : 'grid-cols-1'}`}>
+                      <div className="grid grid-cols-2 gap-2">
                         <button
                           type="button"
                           onClick={() => setOrderToRestore(order)}
@@ -606,20 +579,18 @@ export default function AdminOrdersTrash() {
                           <span>Pulihkan</span>
                         </button>
 
-                        {isSuperAdmin && (
-                          <button
-                            type="button"
-                            onClick={() => setOrderToForceDelete(order)}
-                            className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition active:scale-95 cursor-pointer ${
-                              isDark
-                                ? 'border-rose-800/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/50'
-                                : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
-                            }`}
-                          >
-                            <Trash2 size={14} />
-                            <span>Hapus Permanen</span>
-                          </button>
-                        )}
+                        <button
+                          type="button"
+                          onClick={() => setOrderToForceDelete(order)}
+                          className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition active:scale-95 cursor-pointer ${
+                            isDark
+                              ? 'border-rose-800/60 bg-rose-950/40 text-rose-300 hover:bg-rose-900/50'
+                              : 'border-rose-200 bg-rose-50 text-rose-700 hover:bg-rose-100'
+                          }`}
+                        >
+                          <Trash2 size={14} />
+                          <span>Hapus Permanen</span>
+                        </button>
                       </div>
                     </div>
                   )

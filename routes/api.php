@@ -181,7 +181,7 @@ Route::prefix('v1')->group(function () {
             Route::delete('/orders/{id}/force', [
                 AdminOrderController::class,
                 'forceDestroy',
-            ])->middleware('super_admin');
+            ]);
 
             Route::get('/orders/{order}', [
                 AdminOrderController::class,

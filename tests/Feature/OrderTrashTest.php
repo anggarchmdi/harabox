@@ -128,19 +128,12 @@ class OrderTrashTest extends TestCase
         $restoreRes->assertStatus(422);
     }
 
-    public function test_only_super_admin_can_force_delete_order_from_trash(): void
+    public function test_admin_can_force_delete_order_from_trash(): void
     {
         $order = $this->createOrderWithItems();
         $order->delete();
 
-        // Regular admin is forbidden
         Sanctum::actingAs($this->admin);
-        $this->deleteJson("/api/v1/admin/orders/{$order->id}/force")
-            ->assertStatus(403);
-        $this->assertSoftDeleted('orders', ['id' => $order->id]);
-
-        // Super admin succeeds
-        Sanctum::actingAs($this->superAdmin);
         $this->deleteJson("/api/v1/admin/orders/{$order->id}/force")
             ->assertStatus(200)
             ->assertJson(['success' => true]);
