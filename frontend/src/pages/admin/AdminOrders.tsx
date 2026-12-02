@@ -366,7 +366,9 @@ export default function AdminOrders() {
     try {
       setIsDeletingOrder(true)
       await ordersService.delete(orderToDelete.id)
-      toast.success(`Pesanan ${orderToDelete.order_code} berhasil dihapus.`)
+      toast.success(
+        `Pesanan ${orderToDelete.order_code} dipindahkan ke Sampah Pesanan (disimpan 7 hari).`
+      )
 
       if (selectedOrder?.id === orderToDelete.id) {
         setSelectedOrder(null)
@@ -374,6 +376,7 @@ export default function AdminOrders() {
       setOrderToDelete(null)
 
       queryClient.invalidateQueries({ queryKey: ['admin-orders'] })
+      queryClient.invalidateQueries({ queryKey: ['admin-orders-trash'] })
       queryClient.invalidateQueries({ queryKey: ['dashboard'] })
       queryClient.invalidateQueries({ queryKey: ['admin-today-capacity'] })
       queryClient.invalidateQueries({ queryKey: ['admin-capacity-overview'] })
@@ -1630,7 +1633,8 @@ export default function AdminOrders() {
           isOpen={!!orderToDelete}
           onClose={() => setOrderToDelete(null)}
           onConfirm={handleDeleteOrder}
-          title="Hapus Pesanan"
+          title="Pindahkan ke Sampah"
+          subtitle="Disimpan di Sampah Pesanan selama 7 hari"
           itemName={orderToDelete?.order_code || ''}
           itemType="pesanan"
           expectedConfirmation="HAPUS"
@@ -1639,13 +1643,14 @@ export default function AdminOrders() {
               <>
                 Apakah Anda yakin ingin menghapus pesanan{' '}
                 <strong className="text-amber-500 font-mono">{orderToDelete.order_code}</strong> atas nama{' '}
-                <strong>{orderToDelete.customers_name}</strong>? Seluruh data rincian menu, add-on, dan riwayat pembayaran terkait akan dihapus secara permanen.
+                <strong>{orderToDelete.customers_name}</strong>? Pesanan akan dipindahkan ke{' '}
+                <strong>Sampah Pesanan</strong> dan dikeluarkan sementara dari perhitungan omset & kuota dapur.
               </>
             ) : undefined
           }
-          warningDetails="Tindakan ini tidak dapat dibatalkan. File bukti transfer pada server & Google Drive juga akan dibersihkan."
+          warningDetails="Pesanan yang masuk ke Sampah Pesanan masih dapat dipulihkan (rollback) dalam waktu 7 hari sebelum dihapus permanen otomatis oleh sistem."
           isLoading={isDeletingOrder}
-          confirmButtonText="Hapus Pesanan"
+          confirmButtonText="Pindahkan ke Sampah"
         />
       </div>
     </>

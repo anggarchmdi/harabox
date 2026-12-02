@@ -147,6 +147,7 @@ class KitchenCapacityService
         // 2. Fetch sum of portions grouped by event_date
         $bookedGrouped = OrderItem::selectRaw('DATE(orders.event_date) as event_date, SUM(order_items.quantity) as total_booked')
             ->join('orders', 'orders.id', '=', 'order_items.order_id')
+            ->whereNull('orders.deleted_at')
             ->whereBetween('orders.event_date', [$start->format('Y-m-d'), $end->format('Y-m-d')])
             ->whereIn('orders.status', ['processing', 'completed'])
             ->groupByRaw('DATE(orders.event_date)')

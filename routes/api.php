@@ -168,6 +168,21 @@ Route::prefix('v1')->group(function () {
                 'calendar',
             ]);
 
+            Route::get('/orders/trash', [
+                AdminOrderController::class,
+                'trash',
+            ]);
+
+            Route::post('/orders/{id}/restore', [
+                AdminOrderController::class,
+                'restore',
+            ]);
+
+            Route::delete('/orders/{id}/force', [
+                AdminOrderController::class,
+                'forceDestroy',
+            ])->middleware('super_admin');
+
             Route::get('/orders/{order}', [
                 AdminOrderController::class,
                 'show',

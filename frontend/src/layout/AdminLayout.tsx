@@ -22,6 +22,7 @@ import {
   SlidersHorizontal,
   Sun,
   Tags,
+  Trash2,
   Users,
   X,
 } from 'lucide-react'
@@ -74,6 +75,12 @@ const mainMenus: MenuItem[] = [
     label: 'Rekap Pesanan',
     to: '/admin/orders/recap',
     icon: FileSpreadsheet,
+    end: true,
+  },
+  {
+    label: 'Sampah Pesanan',
+    to: '/admin/orders/trash',
+    icon: Trash2,
     end: true,
   },
   {
@@ -195,6 +202,7 @@ export default function AdminLayout() {
     const path = location.pathname
     if (path === '/admin') return 'Dashboard Monitoring'
     if (path.startsWith('/admin/orders/recap')) return 'Rekapitulasi Data Pesanan'
+    if (path.startsWith('/admin/orders/trash')) return 'Sampah Pesanan'
     if (path === '/admin/orders/create') return 'Tambah Pesanan Manual'
     if (path.startsWith('/admin/orders')) return 'Manajemen Pesanan'
     if (path === '/admin/products/create') return 'Tambah Menu Katering'

@@ -421,9 +421,28 @@ class OrderService
     }
 
     /**
-     * Delete an order and clean up related files (local & Google Drive).
+     * Move an order to trash (soft delete) without destroying payment proof files
+     * so it can be restored intact within the retention period.
      */
     public function deleteOrder(Order $order): void
+    {
+        $order->delete();
+    }
+
+    /**
+     * Restore a soft-deleted order from trash.
+     */
+    public function restoreOrder(Order $order): Order
+    {
+        $order->restore();
+
+        return $order->fresh(['items.product', 'items.addons', 'addons.addon', 'paymentProofs']);
+    }
+
+    /**
+     * Permanently delete an order and clean up related files (local & Google Drive).
+     */
+    public function forceDeleteOrder(Order $order): void
     {
         DB::transaction(function () use ($order) {
             $order->loadMissing('paymentProofs');
@@ -437,13 +456,13 @@ class OrderService
                         try {
                             app(GoogleDriveService::class)->deleteFile($proof->drive_file_id);
                         } catch (\Throwable $e) {
-                            Log::warning('Gagal menghapus file Google Drive saat hapus order: '.$e->getMessage());
+                            Log::warning('Gagal menghapus file Google Drive saat hapus permanen order: '.$e->getMessage());
                         }
                     }
                 }
             }
 
-            $order->delete();
+            $order->forceDelete();
         });
     }
 
@@ -454,7 +473,7 @@ class OrderService
                 Str::random(6)
             );
         } while (
-            Order::where('order_code', $code)->exists()
+            Order::withTrashed()->where('order_code', $code)->exists()
         );
 
         return $code;

@@ -206,6 +206,18 @@ export default function AdminActivityLogs() {
             <Trash2 size={10} /> Hapus
           </span>
         )
+      case 'restore':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            <RotateCcw size={10} /> Pulihkan
+          </span>
+        )
+      case 'force_delete':
+        return (
+          <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold bg-red-600/20 text-red-400 border border-red-500/40">
+            <Trash2 size={10} /> Hapus Permanen
+          </span>
+        )
       case 'create':
         return (
           <span className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
@@ -420,6 +432,8 @@ export default function AdminActivityLogs() {
             >
               <option value="all">Semua Tipe Aksi</option>
               <option value="delete">Aksi Hapus (Delete)</option>
+              <option value="restore">Aksi Pulihkan (Restore)</option>
+              <option value="force_delete">Hapus Permanen</option>
               <option value="create">Aksi Tambah (Create)</option>
               <option value="update">Aksi Ubah (Update)</option>
               <option value="status_change">Ubah Status</option>

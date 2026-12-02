@@ -9,6 +9,7 @@ import Notfound from '../pages/Notfound'
 import AdminDashboard from '../pages/admin/AdminDashboard'
 import AdminOrders from '../pages/admin/AdminOrders'
 import AdminOrderRecap from '../pages/admin/AdminOrderRecap'
+import AdminOrdersTrash from '../pages/admin/orders/AdminOrdersTrash'
 import CreateAdminOrder from '../pages/admin/orders/CreateAdminOrder'
 import EditAdminOrder from '../pages/admin/orders/EditAdminOrder'
 import AdminOrdersCalendar from '../pages/admin/orders/AdminOrdersCalendar'
@@ -63,6 +64,7 @@ export default function AppRoutes() {
           <Route path="orders/:id/edit" element={<EditAdminOrder />} />
           <Route path="orders/recap" element={<AdminOrderRecap />} />
           <Route path="orders/calendar" element={<AdminOrdersCalendar />} />
+          <Route path="orders/trash" element={<AdminOrdersTrash />} />
 
           {/* products */}
           <Route path="products">

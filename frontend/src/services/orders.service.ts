@@ -168,6 +168,43 @@ export const ordersService = {
     await api.delete(`/admin/orders/${id}`)
   },
 
+  async getTrashed(params: {
+    page?: number
+    per_page?: number
+    search?: string
+  } = {}): Promise<{
+    orders: Order[]
+    pagination: OrderListResponse['data']
+  }> {
+    const searchParams = new URLSearchParams()
+    if (params.page) searchParams.set('page', String(params.page))
+    if (params.per_page) searchParams.set('per_page', String(params.per_page))
+    if (params.search) searchParams.set('search', params.search)
+
+    const queryString = searchParams.toString()
+    const url = queryString ? `/admin/orders/trash?${queryString}` : '/admin/orders/trash'
+    const response = await api.get<OrderListResponse>(url)
+
+    return {
+      orders: response.data.data.data,
+      pagination: response.data.data,
+    }
+  },
+
+  async restore(id: number): Promise<Order> {
+    const response = await api.post<{
+      success: boolean
+      message: string
+      data: Order
+    }>(`/admin/orders/${id}/restore`)
+
+    return response.data.data
+  },
+
+  async forceDelete(id: number): Promise<void> {
+    await api.delete(`/admin/orders/${id}/force`)
+  },
+
   async trackOrder(
     orderCode: string,
     phone?: string,

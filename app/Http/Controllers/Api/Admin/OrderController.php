@@ -393,7 +393,7 @@ class OrderController extends Controller
     }
 
     /**
-     * Remove the specified order from storage.
+     * Move the specified order to trash (soft delete, retained for 7 days).
      */
     public function destroy(Order $order): JsonResponse
     {
@@ -406,14 +406,105 @@ class OrderController extends Controller
         ActivityLogger::log(
             action: 'delete',
             subjectType: 'order',
-            description: "Menghapus pesanan #{$orderCode} (Pemesan: {$customerName})",
+            description: "Memindahkan pesanan #{$orderCode} ke sampah (Pemesan: {$customerName})",
             subjectName: $orderCode,
             subjectId: $orderId
         );
 
         return response()->json([
             'success' => true,
-            'message' => "Pesanan {$orderCode} berhasil dihapus.",
+            'message' => "Pesanan {$orderCode} dipindahkan ke Sampah Pesanan (disimpan selama 7 hari).",
+        ]);
+    }
+
+    /**
+     * List soft-deleted orders within the 7-day trash retention window.
+     */
+    public function trash(Request $request): JsonResponse
+    {
+        $perPage = min(
+            $request->integer('per_page', 10),
+            50
+        );
+
+        $cutoff = now()->subDays(Order::TRASH_RETENTION_DAYS);
+
+        $query = Order::onlyTrashed()
+            ->with(['items.product', 'items.addons', 'addons.addon', 'paymentProofs'])
+            ->where('deleted_at', '>', $cutoff)
+            ->orderByDesc('deleted_at');
+
+        if ($search = $request->query('search')) {
+            $query->where(function ($q) use ($search) {
+                $q->where('order_code', 'like', "%{$search}%")
+                    ->orWhere('customers_name', 'like', "%{$search}%")
+                    ->orWhere('customers_phone', 'like', "%{$search}%");
+            });
+        }
+
+        $orders = $query->paginate($perPage);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Trashed orders retrieved successfully',
+            'data' => $orders,
+        ]);
+    }
+
+    /**
+     * Restore a soft-deleted order from trash back to active orders.
+     */
+    public function restore(int $id): JsonResponse
+    {
+        $order = Order::onlyTrashed()->findOrFail($id);
+
+        if ($order->deleted_at && $order->deleted_at->lte(now()->subDays(Order::TRASH_RETENTION_DAYS))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Masa simpan 7 hari di sampah sudah berakhir. Pesanan tidak dapat dipulihkan.',
+            ], 422);
+        }
+
+        $restoredOrder = $this->orderService->restoreOrder($order);
+
+        ActivityLogger::log(
+            action: 'restore',
+            subjectType: 'order',
+            description: "Memulihkan pesanan #{$restoredOrder->order_code} dari sampah (Pemesan: {$restoredOrder->customers_name})",
+            subjectName: $restoredOrder->order_code,
+            subjectId: $restoredOrder->id
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => "Pesanan {$restoredOrder->order_code} berhasil dipulihkan ke daftar pesanan aktif.",
+            'data' => $restoredOrder,
+        ]);
+    }
+
+    /**
+     * Permanently delete a trashed order (Super Admin only).
+     */
+    public function forceDestroy(int $id): JsonResponse
+    {
+        $order = Order::onlyTrashed()->findOrFail($id);
+        $orderCode = $order->order_code;
+        $customerName = $order->customers_name;
+        $orderId = $order->id;
+
+        $this->orderService->forceDeleteOrder($order);
+
+        ActivityLogger::log(
+            action: 'force_delete',
+            subjectType: 'order',
+            description: "Menghapus permanen pesanan #{$orderCode} dari sampah (Pemesan: {$customerName})",
+            subjectName: $orderCode,
+            subjectId: $orderId
+        );
+
+        return response()->json([
+            'success' => true,
+            'message' => "Pesanan {$orderCode} telah dihapus secara permanen.",
         ]);
     }
 }

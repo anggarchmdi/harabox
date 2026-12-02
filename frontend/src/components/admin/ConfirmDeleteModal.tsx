@@ -14,6 +14,7 @@ export interface ConfirmDeleteModalProps {
   warningDetails?: React.ReactNode
   isLoading?: boolean
   confirmButtonText?: string
+  subtitle?: string
 }
 
 export default function ConfirmDeleteModal({
@@ -28,6 +29,7 @@ export default function ConfirmDeleteModal({
   warningDetails,
   isLoading = false,
   confirmButtonText,
+  subtitle = 'Tindakan permanen & tidak dapat dibatalkan',
 }: ConfirmDeleteModalProps) {
   const isDark = useThemeStore((state) => state.theme === 'dark')
   const [inputValue, setInputValue] = useState('')
@@ -108,7 +110,7 @@ export default function ConfirmDeleteModal({
             <div>
               <h3 className="text-base font-bold tracking-tight">{modalTitle}</h3>
               <p className={`text-xs ${isDark ? 'text-red-400/90' : 'text-red-600'}`}>
-                Tindakan permanen & tidak dapat dibatalkan
+                {subtitle}
               </p>
             </div>
           </div>

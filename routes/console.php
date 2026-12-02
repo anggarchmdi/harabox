@@ -36,3 +36,6 @@ Artisan::command('drive:auth', function () {
 
 // Jadwal pembersihan log aktivitas otomatis (retensi 60 hari)
 Schedule::command('activity-logs:prune --days=60')->daily();
+
+// Jadwal pembersihan sampah pesanan otomatis (retensi 7 hari)
+Schedule::command('orders:prune-trash --days=7')->daily()->withoutOverlapping();
