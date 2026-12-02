@@ -170,11 +170,11 @@ export default function MascotGreeting() {
         }
       `}</style>
 
-      {/* Entrance Naruto-style Smoke Cloud Puff (POOF on arrival) */}
-      {smokeKey > 0 && smokeMode === 'in' && (
+      {/* Naruto-style Smoke Cloud Puff (POOF on both appear & disappear) */}
+      {smokeKey > 0 && (
         <div
-          key={`in-${smokeKey}`}
-          className="fixed bottom-3 left-2 sm:bottom-5 sm:left-4 z-30 pointer-events-none"
+          key={`poof-${smokeKey}`}
+          className="fixed bottom-3 left-2 sm:bottom-5 sm:left-4 z-50 pointer-events-none"
           aria-hidden="true"
         >
           <svg
@@ -184,7 +184,10 @@ export default function MascotGreeting() {
             xmlns="http://www.w3.org/2000/svg"
           >
             {/* Outer warm-shaded cloud shadow base */}
-            <g fill={isDark ? '#D6D3D1' : '#E7E5E4'} fillOpacity="0.88">
+            <g
+              fill={isDark ? '#D6D3D1' : '#A8A29E'}
+              fillOpacity={isDark ? '0.88' : '0.75'}
+            >
               <circle cx="72" cy="118" r="34" />
               <circle cx="144" cy="120" r="32" />
               <circle cx="108" cy="134" r="36" />
@@ -194,7 +197,12 @@ export default function MascotGreeting() {
             </g>
 
             {/* Main fluffy anime smoke cloud lobes */}
-            <g fill="#FAF7F2" fillOpacity="0.96">
+            <g
+              fill={isDark ? '#FAF7F2' : '#E7E5E4'}
+              fillOpacity="0.96"
+              stroke={isDark ? 'none' : '#78716C'}
+              strokeWidth={isDark ? '0' : '2'}
+            >
               <circle cx="74" cy="108" r="32" />
               <circle cx="142" cy="108" r="30" />
               <circle cx="108" cy="120" r="34" />
@@ -235,79 +243,12 @@ export default function MascotGreeting() {
         </div>
       )}
 
-      {/* Exit Whoosh Effect */}
-      {smokeKey > 0 && smokeMode === 'out' && (
-        <div
-          key={`out-${smokeKey}`}
-          className="fixed bottom-4 left-2 sm:left-4 z-40 pointer-events-none"
-          aria-hidden="true"
-        >
-          <svg
-            viewBox="0 0 180 140"
-            className="w-28 h-24 sm:w-36 sm:h-28 lg:w-44 lg:h-36 drop-shadow-md animate-pawon-smoke-out"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-          >
-            {/* Soft cartoon cloud puffs */}
-            <g opacity="0.9">
-              <circle cx="54" cy="92" r="22" fill={isDark ? '#FDE68A' : '#FEF3C7'} fillOpacity="0.65" />
-              <circle cx="80" cy="86" r="26" fill={isDark ? '#F59E0B' : '#FDE68A'} fillOpacity="0.45" />
-              <circle cx="38" cy="72" r="16" fill="#FFFFFF" fillOpacity="0.55" />
-              <circle cx="96" cy="102" r="15" fill="#FFFFFF" fillOpacity="0.5" />
-            </g>
-
-            {/* Stylized wind swirl lines */}
-            <path
-              d="M16 64 C42 46, 86 44, 118 58 C134 65, 132 82, 116 82 C104 82, 102 70, 112 67"
-              stroke={isDark ? '#FBBF24' : '#D97706'}
-              strokeWidth="4"
-              strokeLinecap="round"
-              opacity="0.85"
-            />
-            <path
-              d="M24 98 C56 96, 98 98, 134 86 C150 80, 154 64, 140 60"
-              stroke="#FFFFFF"
-              strokeWidth="3.5"
-              strokeLinecap="round"
-              opacity="0.8"
-            />
-            <path
-              d="M12 80 C38 74, 70 76, 96 72"
-              stroke={isDark ? '#FDE68A' : '#F59E0B'}
-              strokeWidth="3"
-              strokeLinecap="round"
-              opacity="0.7"
-            />
-
-            {/* Drifting leaves */}
-            <path
-              d="M132 36 C142 30, 152 34, 148 44 C142 46, 134 42, 132 36 Z"
-              fill="#22C55E"
-              opacity="0.9"
-            />
-            <path
-              d="M150 96 C158 90, 168 94, 164 103 C158 105, 151 101, 150 96 Z"
-              fill="#4ADE80"
-              opacity="0.85"
-            />
-            <path
-              d="M72 34 C79 26, 89 28, 86 38 C80 40, 74 38, 72 34 Z"
-              fill="#F59E0B"
-              opacity="0.85"
-            />
-          </svg>
-        </div>
-      )}
-
       <div
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 flex flex-col items-start gap-2 pointer-events-none transition-all duration-500 ease-out ${isVisible
-          ? 'translate-x-0 opacity-100 blur-none'
-          : smokeMode === 'out'
-            ? '-translate-x-16 opacity-0 blur-md'
-            : 'translate-x-0 opacity-0'
-          }`}
+        className={`fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-300 ease-out ${
+          isVisible ? 'opacity-100' : 'opacity-0'
+        }`}
       >
         {/* Speech Bubble (staggered smooth blur-to-clear pop-in after mascot slides in) */}
         <div
