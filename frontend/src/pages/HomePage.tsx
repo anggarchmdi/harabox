@@ -25,6 +25,7 @@ import type { Product } from '../types/products'
 import PageLoader from '../components/ui/PageLoader'
 import ProductCardSkeleton from '../components/ui/ProductCardSkeleton'
 import TestimonialSlider from '../components/home/TestimonialSlider'
+import MascotGreeting from '../components/home/MascotGreeting'
 import { useThemeStore } from '../stores/theme.store'
 import { useSEO } from '../hooks/useSEO'
 
@@ -1073,6 +1074,8 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      {/* Mascot Greeting */}
+      <MascotGreeting />
     </div>
   )
 }
