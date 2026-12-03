@@ -842,37 +842,91 @@ export default function AdminDashboard() {
               Proporsi seluruh pesanan yang tercatat di sistem.
             </p>
 
-            <div className="mt-6 space-y-4">
+            <div className="mt-5 space-y-2.5">
+              <style>{`
+                @keyframes pawon-bubbles-drift {
+                  0% {
+                    background-position: 0px 0px;
+                  }
+                  100% {
+                    background-position: 64px 0px;
+                  }
+                }
+                .animate-liquid-bubbles {
+                  background-image:
+                    radial-gradient(circle at 4px 4px, rgba(255, 255, 255, 0.75) 1.2px, transparent 1.8px),
+                    radial-gradient(circle at 12px 8px, rgba(255, 255, 255, 0.55) 1px, transparent 1.6px),
+                    radial-gradient(circle at 20px 3px, rgba(255, 255, 255, 0.65) 1.3px, transparent 1.9px);
+                  background-size: 24px 12px;
+                  animation: pawon-bubbles-drift 4.5s linear infinite;
+                  will-change: background-position;
+                }
+              `}</style>
               {data.order_statuses && data.order_statuses.length > 0 ? (
                 data.order_statuses.map((item) => {
                   const totalAll = data.order_statuses.reduce((sum, s) => sum + s.total, 0)
                   const percentage = totalAll > 0 ? Math.round((item.total / totalAll) * 100) : 0
 
-                  const statusColor = {
-                    pending: 'bg-amber-400',
-                    confirmed: 'bg-blue-400',
-                    processing: 'bg-blue-500',
-                    completed: 'bg-emerald-500',
-                    cancelled: 'bg-red-500',
-                  }[item.status.toLowerCase()] ?? 'bg-stone-400'
+                  const statusStyles = {
+                    pending: {
+                      dot: 'bg-amber-400 shadow-[0_0_8px_rgba(251,191,36,0.7)]',
+                      bar: 'bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 shadow-[0_0_12px_rgba(251,191,36,0.35)]',
+                    },
+                    confirmed: {
+                      dot: 'bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.7)]',
+                      bar: 'bg-gradient-to-r from-sky-600 via-sky-400 to-cyan-300 shadow-[0_0_12px_rgba(56,189,248,0.35)]',
+                    },
+                    processing: {
+                      dot: 'bg-indigo-400 shadow-[0_0_8px_rgba(129,140,248,0.7)]',
+                      bar: 'bg-gradient-to-r from-blue-600 via-indigo-500 to-violet-400 shadow-[0_0_12px_rgba(99,102,241,0.35)]',
+                    },
+                    completed: {
+                      dot: 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.7)]',
+                      bar: 'bg-gradient-to-r from-emerald-600 via-emerald-400 to-teal-300 shadow-[0_0_12px_rgba(16,185,129,0.35)]',
+                    },
+                    cancelled: {
+                      dot: 'bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.7)]',
+                      bar: 'bg-gradient-to-r from-red-600 via-rose-500 to-pink-400 shadow-[0_0_12px_rgba(244,63,94,0.35)]',
+                    },
+                  }[item.status.toLowerCase()] ?? {
+                    dot: 'bg-stone-400',
+                    bar: 'bg-gradient-to-r from-stone-500 to-stone-400',
+                  }
 
                   return (
-                    <div key={item.status} className="space-y-1.5">
+                    <div
+                      key={item.status}
+                      className={`group rounded-xl p-2 -mx-2 transition-colors duration-200 space-y-2 ${
+                        isDark ? 'hover:bg-white/[0.03]' : 'hover:bg-stone-50'
+                      }`}
+                    >
                       <div className="flex items-center justify-between text-xs">
-                        <span className={`font-semibold flex items-center gap-1.5 ${isDark ? 'text-stone-200' : 'text-stone-700'}`}>
-                          <span className={`h-2 w-2 rounded-full ${statusColor}`} />
+                        <span className={`font-semibold flex items-center gap-2 ${isDark ? 'text-stone-200' : 'text-stone-700'}`}>
+                          <span className={`h-2 w-2 rounded-full transition-transform duration-300 group-hover:scale-125 ${statusStyles.dot}`} />
                           {formatStatus(item.status)}
                         </span>
-                        <span className={`font-mono text-[11px] ${isDark ? 'text-amber-100/60' : 'text-stone-500'}`}>
+                        <span className={`font-mono text-[11px] font-semibold ${isDark ? 'text-amber-100/70' : 'text-stone-600'}`}>
                           {item.total} order ({percentage}%)
                         </span>
                       </div>
 
-                      <div className={`h-2 w-full rounded-full overflow-hidden ${isDark ? 'bg-[#381612]' : 'bg-stone-100'}`}>
+                      {/* Liquid Bubble Progress Track */}
+                      <div
+                        className={`relative h-3 w-full rounded-full overflow-hidden p-[1.5px] ${
+                          isDark
+                            ? 'bg-[#180A08] ring-1 ring-[#3D1B17]'
+                            : 'bg-stone-100 ring-1 ring-stone-200/80'
+                        }`}
+                      >
                         <div
-                          style={{ width: `${percentage}%` }}
-                          className={`h-full rounded-full ${statusColor} transition-all duration-500`}
-                        />
+                          style={{ width: `${Math.max(percentage, item.total > 0 ? 4 : 0)}%` }}
+                          className={`relative h-full rounded-full ${statusStyles.bar} transition-all duration-700 ease-out overflow-hidden group-hover:brightness-110`}
+                        >
+                          {/* Glossy liquid top highlight */}
+                          <div className="absolute inset-x-1 top-[1px] h-[35%] rounded-full bg-white/35 pointer-events-none" />
+                          {/* Dense flowing liquid bubbles (left -> right) */}
+                          <div className="absolute inset-0 animate-liquid-bubbles pointer-events-none" />
+                        </div>
                       </div>
                     </div>
                   )
