@@ -150,7 +150,7 @@ export default function AdminLayout() {
   // Polling data dashboard untuk monitoring badge di sidebar & navbar
   const { data: dashboardData } = useQuery({
     queryKey: ['dashboard'],
-    queryFn: dashboardService.get,
+    queryFn: () => dashboardService.get(),
     refetchInterval: 20_000,
   })
 

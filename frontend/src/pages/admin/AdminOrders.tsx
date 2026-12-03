@@ -318,7 +318,7 @@ export default function AdminOrders() {
   // Polling data dashboard untuk metrik operasional terpadu (cached di React Query)
   const { data: dashboardData } = useQuery({
     queryKey: ['dashboard'],
-    queryFn: dashboardService.get,
+    queryFn: () => dashboardService.get(),
     staleTime: 30_000,
   })
 
