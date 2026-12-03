@@ -1060,7 +1060,6 @@ export default function CreateAdminOrder() {
                     <input
                       type="date"
                       required
-                      min={toDateInputValue(now)}
                       value={eventDate}
                       onChange={(e) => setEventDate(e.target.value)}
                       className={`w-full rounded-xl border px-3 py-2 text-xs font-medium focus:outline-none focus:ring-1 focus:ring-[#95271D] transition ${
@@ -1070,6 +1069,11 @@ export default function CreateAdminOrder() {
                       }`}
                     />
                   </div>
+                  {eventDate && eventDate < toDateInputValue(now) && (
+                    <p className={`mt-1 text-[11px] font-medium ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
+                      Tanggal acara sudah terlewat (mode pencatatan / rekap).
+                    </p>
+                  )}
                 </div>
 
                 {/* Event Time */}

@@ -20,6 +20,11 @@ class StoreAdminOrderRequest extends StoreOrderRequest
     public function rules(): array
     {
         return array_merge(parent::rules(), [
+            // Admin can create manual orders for past dates (e.g. retroactive recap entry)
+            'event_date' => [
+                'required',
+                'date',
+            ],
             'delivery_fee' => [
                 'nullable',
                 'numeric',
