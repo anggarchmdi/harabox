@@ -8,24 +8,39 @@ use App\Models\Order;
 use App\Models\Product;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $now = Carbon::now();
         $today = Carbon::today();
-        $startOfMonth = Carbon::now()->startOfMonth();
-        $startOfPreviousMonth = Carbon::now()
-            ->subMonthNoOverflow()
-            ->startOfMonth();
 
-        $endOfPreviousMonth = Carbon::now()
-            ->subMonthNoOverflow()
-            ->endOfMonth();
+        $year = (int) $request->query('year', $now->year);
+        if ($year < 2020 || $year > 2100) {
+            $year = $now->year;
+        }
+
+        $monthParam = $request->query('month', (string) $now->month);
+        $isFullYear = $monthParam === 'all';
+        $month = $isFullYear ? null : max(1, min(12, (int) $monthParam));
+
+        if ($isFullYear) {
+            $periodStart = Carbon::create($year, 1, 1)->startOfYear();
+            $periodEnd = Carbon::create($year, 12, 31)->endOfYear();
+            $prevStart = $periodStart->copy()->subYear()->startOfYear();
+            $prevEnd = $periodStart->copy()->subYear()->endOfYear();
+        } else {
+            $periodStart = Carbon::create($year, $month, 1)->startOfMonth();
+            $periodEnd = $periodStart->copy()->endOfMonth();
+            $prevStart = $periodStart->copy()->subMonthNoOverflow()->startOfMonth();
+            $prevEnd = $periodStart->copy()->subMonthNoOverflow()->endOfMonth();
+        }
 
         /*
         |--------------------------------------------------------------------------
-        | Current period
+        | Current period (filtered by month/year) & today (real-time)
         |--------------------------------------------------------------------------
         */
 
@@ -35,8 +50,8 @@ class DashboardController extends Controller
 
         $ordersThisMonth = Order::query()
             ->whereBetween('created_at', [
-                $startOfMonth,
-                Carbon::now(),
+                $periodStart,
+                $periodEnd,
             ])
             ->count();
 
@@ -47,29 +62,29 @@ class DashboardController extends Controller
 
         $revenueThisMonth = Order::query()
             ->whereBetween('created_at', [
-                $startOfMonth,
-                Carbon::now(),
+                $periodStart,
+                $periodEnd,
             ])
             ->whereNotIn('status', ['cancelled'])
             ->sum('total');
 
         /*
         |--------------------------------------------------------------------------
-        | Previous month comparison
+        | Previous period comparison
         |--------------------------------------------------------------------------
         */
 
         $ordersPreviousMonth = Order::query()
             ->whereBetween('created_at', [
-                $startOfPreviousMonth,
-                $endOfPreviousMonth,
+                $prevStart,
+                $prevEnd,
             ])
             ->count();
 
         $revenuePreviousMonth = Order::query()
             ->whereBetween('created_at', [
-                $startOfPreviousMonth,
-                $endOfPreviousMonth,
+                $prevStart,
+                $prevEnd,
             ])
             ->whereNotIn('status', ['cancelled'])
             ->sum('total');
@@ -114,56 +129,107 @@ class DashboardController extends Controller
 
         /*
         |--------------------------------------------------------------------------
-        | Last 7 days
+        | Revenue trend (7 days for current month, monthly for full year, weekly for other months)
         |--------------------------------------------------------------------------
         */
 
-        $sevenDaysAgo = Carbon::today()->subDays(6);
-
-        $dailyOrders = Order::query()
-            ->selectRaw('DATE(created_at) as date')
-            ->selectRaw('COUNT(*) as total_orders')
-            ->selectRaw(
-                'SUM(
-                    CASE
-                        WHEN status != "cancelled"
-                        THEN total
-                        ELSE 0
-                    END
-                ) as revenue'
-            )
-            ->whereBetween('created_at', [
-                $sevenDaysAgo->startOfDay(),
-                Carbon::now(),
-            ])
-            ->groupByRaw('DATE(created_at)')
-            ->orderBy('date')
-            ->get()
-            ->keyBy('date');
-
         $lastSevenDays = collect();
+        $isCurrentMonth = ! $isFullYear && $year === $now->year && $month === $now->month;
 
-        for ($i = 0; $i < 7; $i++) {
-            $date = $sevenDaysAgo->copy()->addDays($i);
-            $dateKey = $date->format('Y-m-d');
+        if ($isFullYear) {
+            $monthlyOrders = Order::query()
+                ->selectRaw('MONTH(created_at) as month_num')
+                ->selectRaw('COUNT(*) as total_orders')
+                ->selectRaw('SUM(CASE WHEN status != "cancelled" THEN total ELSE 0 END) as revenue')
+                ->whereBetween('created_at', [$periodStart, $periodEnd])
+                ->groupByRaw('MONTH(created_at)')
+                ->get()
+                ->keyBy('month_num');
 
-            $day = $dailyOrders->get($dateKey);
+            for ($m = 1; $m <= 12; $m++) {
+                $monthDate = Carbon::create($year, $m, 1);
+                $row = $monthlyOrders->get($m);
+                $lastSevenDays->push([
+                    'date' => $monthDate->format('Y-m'),
+                    'label' => $monthDate->translatedFormat('M'),
+                    'orders' => (int) ($row->total_orders ?? 0),
+                    'revenue' => (float) ($row->revenue ?? 0),
+                ]);
+            }
+        } elseif ($isCurrentMonth) {
+            $sevenDaysAgo = Carbon::today()->subDays(6);
 
-            $lastSevenDays->push([
-                'date' => $dateKey,
-                'label' => $date->translatedFormat('D'),
-                'orders' => (int) ($day->total_orders ?? 0),
-                'revenue' => (float) ($day->revenue ?? 0),
-            ]);
+            $dailyOrders = Order::query()
+                ->selectRaw('DATE(created_at) as date')
+                ->selectRaw('COUNT(*) as total_orders')
+                ->selectRaw(
+                    'SUM(
+                        CASE
+                            WHEN status != "cancelled"
+                            THEN total
+                            ELSE 0
+                        END
+                    ) as revenue'
+                )
+                ->whereBetween('created_at', [
+                    $sevenDaysAgo->startOfDay(),
+                    Carbon::now(),
+                ])
+                ->groupByRaw('DATE(created_at)')
+                ->orderBy('date')
+                ->get()
+                ->keyBy('date');
+
+            for ($i = 0; $i < 7; $i++) {
+                $date = $sevenDaysAgo->copy()->addDays($i);
+                $dateKey = $date->format('Y-m-d');
+
+                $day = $dailyOrders->get($dateKey);
+
+                $lastSevenDays->push([
+                    'date' => $dateKey,
+                    'label' => $date->translatedFormat('D'),
+                    'orders' => (int) ($day->total_orders ?? 0),
+                    'revenue' => (float) ($day->revenue ?? 0),
+                ]);
+            }
+        } else {
+            $monthOrders = Order::query()
+                ->whereBetween('created_at', [$periodStart, $periodEnd])
+                ->get(['created_at', 'total', 'status']);
+
+            $daysInMonth = $periodStart->daysInMonth;
+            $weekRanges = [
+                [1, 7],
+                [8, 14],
+                [15, 21],
+                [22, $daysInMonth],
+            ];
+
+            foreach ($weekRanges as $idx => [$startDay, $endDay]) {
+                $weekItems = $monthOrders->filter(function ($item) use ($startDay, $endDay) {
+                    $day = (int) $item->created_at->day;
+
+                    return $day >= $startDay && $day <= $endDay;
+                });
+
+                $lastSevenDays->push([
+                    'date' => $periodStart->format('Y-m').'-w'.($idx + 1),
+                    'label' => 'Mg '.($idx + 1),
+                    'orders' => $weekItems->count(),
+                    'revenue' => (float) $weekItems->where('status', '!=', 'cancelled')->sum('total'),
+                ]);
+            }
         }
 
         /*
         |--------------------------------------------------------------------------
-        | Order statuses
+        | Order statuses (filtered by selected period)
         |--------------------------------------------------------------------------
         */
 
         $statusCounts = Order::query()
+            ->whereBetween('created_at', [$periodStart, $periodEnd])
             ->select('status')
             ->selectRaw('COUNT(*) as total')
             ->groupBy('status')

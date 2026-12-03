@@ -122,11 +122,45 @@ export default function AdminDashboard() {
   const queryClient = useQueryClient()
 
   // Recent order state & filters
+  const now = useMemo(() => new Date(), [])
+  const currentYear = now.getFullYear()
+  const currentMonth = now.getMonth() + 1
+
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear)
+  const [selectedMonth, setSelectedMonth] = useState<number | 'all'>(currentMonth)
+
   const [orderFilterStatus, setOrderFilterStatus] = useState<string>('')
   const [orderSearch, setOrderSearch] = useState<string>('')
   const debouncedOrderSearch = useDebounce(orderSearch, 350)
   const [selectedOrder, setSelectedOrder] = useState<DashboardRecentOrder | null>(null)
   const [isUpdatingStatus, setIsUpdatingStatus] = useState<boolean>(false)
+
+  const monthNames = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+  ]
+
+  const availableYears = useMemo(() => {
+    return [currentYear - 1, currentYear, currentYear + 1]
+  }, [currentYear])
+
+  const isCurrentMonthSelected = selectedYear === currentYear && selectedMonth === currentMonth
+  const isFullYearSelected = selectedMonth === 'all'
+  const periodLabel = isFullYearSelected
+    ? `Tahun ${selectedYear}`
+    : isCurrentMonthSelected
+      ? 'Bulan Ini'
+      : `${monthNames[selectedMonth - 1]} ${selectedYear}`
 
   const {
     data,
@@ -135,8 +169,12 @@ export default function AdminDashboard() {
     refetch,
     isFetching,
   } = useQuery({
-    queryKey: ['dashboard'],
-    queryFn: dashboardService.get,
+    queryKey: ['dashboard', selectedYear, selectedMonth],
+    queryFn: () =>
+      dashboardService.get({
+        year: selectedYear,
+        month: selectedMonth,
+      }),
     refetchInterval: 30_000,
   })
 
@@ -440,6 +478,97 @@ export default function AdminDashboard() {
       )}
 
       {/* =====================================================
+          PERIOD FILTER BAR
+      ====================================================== */}
+      <div
+        className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border px-4 py-3 shadow-2xs ${
+          isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
+        }`}
+      >
+        <div className="flex flex-wrap items-center gap-2">
+          <span className={`text-[11px] font-bold uppercase tracking-wider mr-1 ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
+            Periode:
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedYear(currentYear)
+              setSelectedMonth(currentMonth)
+            }}
+            className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              isCurrentMonthSelected
+                ? isDark
+                  ? 'bg-amber-500 text-stone-950 shadow-xs'
+                  : 'bg-stone-900 text-white shadow-xs'
+                : isDark
+                  ? 'bg-[#2D120F] text-stone-300 hover:text-white'
+                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            Bulan Ini
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setSelectedYear(currentYear)
+              setSelectedMonth('all')
+            }}
+            className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+              selectedYear === currentYear && isFullYearSelected
+                ? isDark
+                  ? 'bg-amber-500 text-stone-950 shadow-xs'
+                  : 'bg-stone-900 text-white shadow-xs'
+                : isDark
+                  ? 'bg-[#2D120F] text-stone-300 hover:text-white'
+                  : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            Tahun Ini
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={selectedMonth}
+            onChange={(e) => {
+              const val = e.target.value
+              setSelectedMonth(val === 'all' ? 'all' : Number(val))
+            }}
+            aria-label="Filter Bulan Dashboard"
+            className={`rounded-xl border px-3 py-1.5 text-xs font-semibold outline-none transition cursor-pointer ${
+              isDark
+                ? 'border-[#60241E] bg-[#1C0B09] text-stone-200 focus:border-amber-500'
+                : 'border-stone-200 bg-stone-50 text-stone-800 focus:border-stone-900'
+            }`}
+          >
+            <option value="all">Semua Bulan (1 Tahun)</option>
+            {monthNames.map((name, idx) => (
+              <option key={name} value={idx + 1}>
+                {name}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={selectedYear}
+            onChange={(e) => setSelectedYear(Number(e.target.value))}
+            aria-label="Filter Tahun Dashboard"
+            className={`rounded-xl border px-3 py-1.5 text-xs font-semibold outline-none transition cursor-pointer ${
+              isDark
+                ? 'border-[#60241E] bg-[#1C0B09] text-stone-200 focus:border-amber-500'
+                : 'border-stone-200 bg-stone-50 text-stone-800 focus:border-stone-900'
+            }`}
+          >
+            {availableYears.map((yr) => (
+              <option key={yr} value={yr}>
+                {yr}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* =====================================================
           TOP KPI METRIC CARDS
       ====================================================== */}
       <div className="grid gap-4 sm:gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -579,16 +708,26 @@ export default function AdminDashboard() {
               <div className="flex items-center gap-2">
                 <span className={`flex h-2 w-2 rounded-full ${isDark ? 'bg-amber-500' : 'bg-stone-900'}`} />
                 <h2 className={`font-bold text-base sm:text-lg ${isDark ? 'text-white' : 'text-stone-900'}`}>
-                  Tren Pendapatan 7 Hari Terakhir
+                  {isFullYearSelected
+                    ? `Tren Pendapatan Tahun ${selectedYear}`
+                    : isCurrentMonthSelected
+                      ? 'Tren Pendapatan 7 Hari Terakhir'
+                      : `Tren Pendapatan ${periodLabel}`}
                 </h2>
               </div>
               <p className={`mt-0.5 text-xs ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>
-                Aktivitas omset katering yang masuk dalam sepekan terakhir.
+                {isFullYearSelected
+                  ? `Akumulasi omset katering per bulan sepanjang tahun ${selectedYear}.`
+                  : isCurrentMonthSelected
+                    ? 'Aktivitas omset katering yang masuk dalam sepekan terakhir.'
+                    : `Ringkasan omset mingguan untuk periode ${periodLabel}.`}
               </p>
             </div>
 
             <div className="sm:text-right">
-              <p className={`text-[11px] ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>Total 7 Hari:</p>
+              <p className={`text-[11px] ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
+                {isFullYearSelected ? `Total ${selectedYear}:` : isCurrentMonthSelected ? 'Total 7 Hari:' : `Total ${periodLabel}:`}
+              </p>
               <p className={`text-base sm:text-lg font-extrabold font-mono ${isDark ? 'text-white' : 'text-stone-950'}`}>
                 {formatRupiah(totalSevenDaysRevenue)}
               </p>
@@ -597,7 +736,15 @@ export default function AdminDashboard() {
 
           {/* Bar Chart Visualization */}
           <div className="pt-4">
-            <div className={`grid grid-cols-7 gap-2 sm:gap-6 items-end h-48 sm:h-52 border-b pb-3 ${isDark ? 'border-[#60241E]' : 'border-stone-100'}`}>
+            <div
+              className={`grid items-end h-48 sm:h-52 border-b pb-3 ${
+                isFullYearSelected
+                  ? 'grid-cols-12 gap-1.5 sm:gap-3'
+                  : data.last_seven_days.length === 4
+                    ? 'grid-cols-4 gap-3 sm:gap-8'
+                    : 'grid-cols-7 gap-2 sm:gap-6'
+              } ${isDark ? 'border-[#60241E]' : 'border-stone-100'}`}
+            >
               {data.last_seven_days.map((day, index) => {
                 const heightPercentage = revenueChart[index] ?? 8
 
