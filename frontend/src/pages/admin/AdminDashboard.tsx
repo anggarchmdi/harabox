@@ -389,14 +389,17 @@ export default function AdminDashboard() {
           KITCHEN CAPACITY TODAY WIDGET
       ====================================================== */}
       {todayCapacity && (
-        <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs ${
-          isDark
-            ? 'border-[#60241E] bg-gradient-to-r from-[#240E0C] via-[#2A100D] to-[#1F0D0B]'
-            : 'border-orange-200/80 bg-gradient-to-r from-orange-50/90 via-white to-amber-50/60'
-        }`}>
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div
+          className={`relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 ${
+            isDark
+              ? 'border-[#60241E]/90 bg-gradient-to-br from-[#240E0C] via-[#27100D] to-[#1C0B09]'
+              : 'border-orange-200/80 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/50'
+          }`}
+        >
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-500 opacity-85" />
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div className="flex items-start sm:items-center gap-3.5">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-600 text-white shadow-sm">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-md shadow-orange-950/30">
                 <UtensilsCrossed size={20} />
               </div>
               <div>
@@ -422,42 +425,33 @@ export default function AdminDashboard() {
                       : `${todayCapacity.remaining_portions} Box Tersisa`}
                   </span>
                 </div>
-                <p className={`text-xs mt-1 ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>
-                  Pesanan ter-ACC (Diproses/Selesai):{' '}
-                  <strong className={`font-bold ${isDark ? 'text-white' : 'text-stone-800'}`}>
-                    {todayCapacity.booked_portions}
-                  </strong>{' '}
-                  dari maksimal{' '}
-                  <strong className={`font-bold ${isDark ? 'text-white' : 'text-stone-800'}`}>
-                    {todayCapacity.max_capacity} Box
-                  </strong>
-                  {todayCapacity.has_override && todayCapacity.override_note && (
-                    <span className={`font-medium ${isDark ? 'text-orange-400' : 'text-orange-700'}`}>
-                      {' '}
-                      • {todayCapacity.override_note}
-                    </span>
-                  )}
-                </p>
+                {todayCapacity.has_override && todayCapacity.override_note && (
+                  <p className={`text-xs mt-1 font-medium ${isDark ? 'text-orange-400' : 'text-orange-700'}`}>
+                    {todayCapacity.override_note}
+                  </p>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-4 self-stretch sm:self-auto justify-between sm:justify-end">
-              <div className="w-36 sm:w-44">
-                <div className={`flex justify-between text-[11px] font-bold mb-1 ${isDark ? 'text-amber-100/70' : 'text-stone-600'}`}>
-                  <span>Terpakai</span>
-                  <span>{todayCapacity.percentage_booked}%</span>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 self-stretch lg:self-auto justify-between lg:justify-end">
+              <div className="w-full sm:w-56">
+                <div className={`flex items-center justify-between text-[11px] font-bold mb-1.5 ${isDark ? 'text-amber-100/75' : 'text-stone-600'}`}>
+                  <span className="font-mono">{todayCapacity.booked_portions} / {todayCapacity.max_capacity} Box</span>
+                  <span className="font-mono">{todayCapacity.percentage_booked}%</span>
                 </div>
-                <div className={`w-full h-2 rounded-full overflow-hidden ${isDark ? 'bg-[#381612]' : 'bg-stone-200/80'}`}>
+                <div className={`relative w-full h-3 rounded-full overflow-hidden p-[1.5px] ${isDark ? 'bg-[#180A08] ring-1 ring-[#3D1B17]' : 'bg-stone-100 ring-1 ring-stone-200/80'}`}>
                   <div
-                    className={`h-full transition-all duration-500 ${
+                    className={`relative h-full rounded-full transition-all duration-500 ${
                       todayCapacity.is_full
-                        ? 'bg-red-500'
+                        ? 'bg-gradient-to-r from-red-600 to-rose-400'
                         : todayCapacity.percentage_booked >= 80
-                        ? 'bg-amber-500'
-                        : 'bg-orange-500'
+                        ? 'bg-gradient-to-r from-amber-500 to-yellow-400'
+                        : 'bg-gradient-to-r from-orange-500 via-amber-400 to-emerald-400'
                     }`}
-                    style={{ width: `${todayCapacity.percentage_booked}%` }}
-                  />
+                    style={{ width: `${Math.max(todayCapacity.percentage_booked, todayCapacity.booked_portions > 0 ? 4 : 0)}%` }}
+                  >
+                    <div className="absolute inset-x-1 top-[1px] h-[35%] rounded-full bg-white/35 pointer-events-none" />
+                  </div>
                 </div>
               </div>
 
@@ -1675,14 +1669,14 @@ function ProductMonitoringSection() {
               return (
                 <div
                   key={product.id}
-                  className={`group relative flex items-center gap-3 rounded-xl border p-3 transition-all ${
+                  className={`group relative flex items-center gap-3 rounded-2xl border p-3 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
                     isDark
-                      ? 'border-[#60241E] bg-[#1C0B09]/80 hover:bg-[#2D120F] hover:border-[#803028]'
-                      : 'border-stone-200/80 bg-stone-50/60 hover:bg-white hover:border-stone-300 hover:shadow-2xs'
+                      ? 'border-[#60241E] bg-[#1C0B09]/90 hover:bg-[#2D120F] hover:border-amber-500/40'
+                      : 'border-stone-200 bg-[#FAF7F2]/80 hover:bg-white hover:border-amber-300'
                   }`}
                 >
                   {/* Thumbnail */}
-                  <div className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg relative ${isDark ? 'bg-[#2D120F]' : 'bg-stone-200'}`}>
+                  <div className={`h-14 w-14 shrink-0 overflow-hidden rounded-xl relative ring-1 ${isDark ? 'bg-[#2D120F] ring-white/10' : 'bg-stone-200 ring-black/5'}`}>
                     <img
                       src={displayImage}
                       alt={product.name}
@@ -1693,25 +1687,31 @@ function ProductMonitoringSection() {
                   {/* Details */}
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
-                      <span className="inline-block rounded bg-emerald-500/20 text-emerald-400 px-1.5 py-0.2 text-[9px] font-bold">
+                      <span
+                        className={`inline-block rounded-md px-1.5 py-0.5 text-[9px] font-bold border ${
+                          isDark
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                            : 'bg-emerald-100 text-emerald-800 border-emerald-200'
+                        }`}
+                      >
                         Aktif
                       </span>
                       {product.category && (
-                        <span className={`text-[10px] truncate ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
+                        <span className={`text-[10px] font-medium truncate ${isDark ? 'text-amber-100/65' : 'text-stone-600'}`}>
                           {product.category.name}
                         </span>
                       )}
                     </div>
 
-                    <h4 className={`font-bold text-xs truncate mt-0.5 ${isDark ? 'text-white' : 'text-stone-950'}`} title={product.name}>
+                    <h4 className={`font-bold text-xs truncate mt-1 ${isDark ? 'text-white' : 'text-stone-950'}`} title={product.name}>
                       {product.name}
                     </h4>
 
-                    <p className={`text-xs font-bold font-mono mt-0.5 ${isDark ? 'text-amber-200' : 'text-stone-950'}`}>
+                    <p className={`text-xs font-extrabold font-mono mt-0.5 ${isDark ? 'text-amber-300' : 'text-[#9E1B16]'}`}>
                       {formatRupiah(product.price)}
                     </p>
 
-                    <p className={`text-[10px] ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
+                    <p className={`text-[10px] font-medium ${isDark ? 'text-amber-100/60' : 'text-stone-500'}`}>
                       Min. {minOrder} porsi
                     </p>
                   </div>
