@@ -786,13 +786,28 @@ export default function AdminDashboard() {
               {data.last_seven_days.map((day, index) => {
                 const heightPercentage = revenueChart[index] ?? 8
                 const hasRevenue = day.revenue > 0
+                const maxRevenue = Math.max(...data.last_seven_days.map((d) => d.revenue), 0)
+                const isPeak = hasRevenue && day.revenue === maxRevenue
 
                 return (
                   <div key={day.date} className="group relative flex flex-col items-center h-full justify-end">
+                    {/* Peak indicator */}
+                    {isPeak && (
+                      <span
+                        className={`mb-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${
+                          isDark
+                            ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                            : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                        }`}
+                      >
+                        Peak
+                      </span>
+                    )}
+
                     {/* Tooltip on hover */}
                     <div className="absolute -top-14 z-30 hidden rounded-xl bg-stone-950/95 border border-white/10 px-3 py-1.5 text-center text-white shadow-xl group-hover:block transition-all pointer-events-none whitespace-nowrap">
                       <p className="text-[10px] font-medium text-stone-400">{day.date}</p>
-                      <p className="text-xs font-bold font-mono text-amber-300">{formatRupiah(day.revenue)}</p>
+                      <p className={`text-xs font-bold font-mono ${isPeak ? 'text-emerald-300' : 'text-amber-300'}`}>{formatRupiah(day.revenue)}</p>
                       <p className="text-[10px] text-emerald-400 font-medium">{day.orders} Pesanan</p>
                     </div>
 
@@ -800,13 +815,15 @@ export default function AdminDashboard() {
                     <div
                       style={{ height: `${heightPercentage}%` }}
                       className={`w-full max-w-[44px] rounded-t-xl rounded-b-md transition-all duration-500 ease-out relative overflow-hidden group-hover:brightness-110 group-hover:scale-[1.03] ${
-                        hasRevenue
-                          ? isDark
-                            ? 'bg-gradient-to-t from-[#9E1B16] via-[#D93832] to-[#F59E0B] shadow-[0_0_16px_rgba(245,158,11,0.22)]'
-                            : 'bg-gradient-to-t from-[#9E1B16] via-[#D93832] to-[#F59E0B] shadow-sm'
-                          : isDark
-                            ? 'bg-[#381612]/80'
-                            : 'bg-stone-200/80'
+                        isPeak
+                          ? 'bg-gradient-to-t from-emerald-600 via-emerald-400 to-teal-300 shadow-[0_0_20px_rgba(16,185,129,0.35)]'
+                          : hasRevenue
+                            ? isDark
+                              ? 'bg-gradient-to-t from-[#9E1B16] via-[#D93832] to-[#F59E0B] shadow-[0_0_16px_rgba(245,158,11,0.22)]'
+                              : 'bg-gradient-to-t from-[#9E1B16] via-[#D93832] to-[#F59E0B] shadow-sm'
+                            : isDark
+                              ? 'bg-[#381612]/80'
+                              : 'bg-stone-200/80'
                       }`}
                     >
                       <div className="absolute inset-x-0 top-0 h-1.5 bg-white/30" />
