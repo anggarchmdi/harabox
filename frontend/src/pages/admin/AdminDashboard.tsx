@@ -571,20 +571,27 @@ export default function AdminDashboard() {
       {/* =====================================================
           TOP KPI METRIC CARDS
       ====================================================== */}
-      <div className="grid gap-4 sm:gap-5 sm:grid-cols-2 xl:grid-cols-4">
-        {/* Card 1: Revenue Month & Today */}
-        <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs transition hover:shadow-xs ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
-          <div className="flex items-center justify-between">
-            <span className={`text-xs font-semibold tracking-wider uppercase ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
-              Pendapatan Bulan Ini
+      <div className="grid gap-3.5 sm:gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
+        {/* Card 1: Revenue Period & Today */}
+        <div
+          className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+            isDark
+              ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-emerald-500/40'
+              : 'border-stone-200/90 bg-white hover:border-emerald-300'
+          }`}
+        >
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 opacity-85" />
+          <div className="flex items-center justify-between gap-2">
+            <span className={`text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
+              {isFullYearSelected ? `Pendapatan ${selectedYear}` : isCurrentMonthSelected ? 'Pendapatan Bulan Ini' : `Pendapatan ${periodLabel}`}
             </span>
-            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${isDark ? 'bg-emerald-950/60 text-emerald-400' : 'bg-emerald-50 text-emerald-600'}`}>
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-emerald-950/70 text-emerald-400 ring-1 ring-emerald-500/20' : 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70'}`}>
               <TrendingUp size={18} />
             </div>
           </div>
 
           <div className="mt-3 sm:mt-4">
-            <h3 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight font-mono ${isDark ? 'text-white' : 'text-stone-950'}`}>
+            <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight font-mono ${isDark ? 'text-white' : 'text-stone-950'}`}>
               {formatRupiah(summary?.revenue_this_month ?? 0)}
             </h3>
 
@@ -597,19 +604,26 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Card 2: Orders Month & Today */}
-        <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs transition hover:shadow-xs ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
-          <div className="flex items-center justify-between">
-            <span className={`text-xs font-semibold tracking-wider uppercase ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
+        {/* Card 2: Orders Period & Today */}
+        <div
+          className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+            isDark
+              ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-sky-500/40'
+              : 'border-stone-200/90 bg-white hover:border-sky-300'
+          }`}
+        >
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 opacity-85" />
+          <div className="flex items-center justify-between gap-2">
+            <span className={`text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
               Volume Pesanan
             </span>
-            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${isDark ? 'bg-blue-950/60 text-blue-400' : 'bg-blue-50 text-blue-600'}`}>
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-blue-950/70 text-blue-400 ring-1 ring-blue-500/20' : 'bg-blue-50 text-blue-600 ring-1 ring-blue-200/70'}`}>
               <ShoppingCart size={18} />
             </div>
           </div>
 
           <div className="mt-3 sm:mt-4">
-            <h3 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
+            <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
               {summary?.orders_this_month ?? 0}{' '}
               <span className={`text-sm font-normal ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>Pesanan</span>
             </h3>
@@ -624,18 +638,25 @@ export default function AdminDashboard() {
         </div>
 
         {/* Card 3: Antrean Dapur & Konfirmasi (Action Required) */}
-        <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs transition hover:shadow-xs ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
-          <div className="flex items-center justify-between">
-            <span className={`text-xs font-semibold tracking-wider uppercase ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
+        <div
+          className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+            isDark
+              ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-amber-500/40'
+              : 'border-stone-200/90 bg-white hover:border-amber-300'
+          }`}
+        >
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 opacity-85" />
+          <div className="flex items-center justify-between gap-2">
+            <span className={`text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
               Antrean & Konfirmasi
             </span>
-            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${isDark ? 'bg-amber-950/60 text-amber-400' : 'bg-amber-50 text-amber-600'}`}>
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-amber-950/70 text-amber-400 ring-1 ring-amber-500/20' : 'bg-amber-50 text-amber-600 ring-1 ring-amber-200/70'}`}>
               <Clock size={18} />
             </div>
           </div>
 
           <div className="mt-3 sm:mt-4">
-            <h3 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight flex items-center gap-2 ${isDark ? 'text-white' : 'text-stone-950'}`}>
+            <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight flex items-center flex-wrap gap-2 ${isDark ? 'text-white' : 'text-stone-950'}`}>
               {queueTotal}
               <span className={`text-sm font-normal ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>Pesanan</span>
               {summary?.pending_orders ? (
@@ -663,18 +684,25 @@ export default function AdminDashboard() {
         </div>
 
         {/* Card 4: Active Products Monitoring */}
-        <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs transition hover:shadow-xs ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
-          <div className="flex items-center justify-between">
-            <span className={`text-xs font-semibold tracking-wider uppercase ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
+        <div
+          className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+            isDark
+              ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-amber-400/40'
+              : 'border-stone-200/90 bg-white hover:border-stone-300'
+          }`}
+        >
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#9E1B16] via-[#D93832] to-[#F59E0B] opacity-85" />
+          <div className="flex items-center justify-between gap-2">
+            <span className={`text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
               Menu Siap Saji
             </span>
-            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${isDark ? 'bg-[#381612] text-amber-200' : 'bg-stone-100 text-stone-900'}`}>
+            <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-[#381612] text-amber-200 ring-1 ring-amber-500/20' : 'bg-stone-100 text-stone-900 ring-1 ring-stone-200'}`}>
               <Boxes size={18} />
             </div>
           </div>
 
           <div className="mt-3 sm:mt-4">
-            <h3 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
+            <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
               {summary?.active_products ?? 0}{' '}
               <span className={`text-sm font-normal ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
                 / {summary?.total_products ?? 0} Menu
@@ -683,7 +711,7 @@ export default function AdminDashboard() {
 
             <div className={`mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
               <span className={`font-semibold flex items-center gap-1.5 ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 Aktif di Web
               </span>
               <Link
@@ -735,43 +763,58 @@ export default function AdminDashboard() {
           </div>
 
           {/* Bar Chart Visualization */}
-          <div className="pt-4">
+          <div className="pt-4 relative">
+            {/* Subtle horizontal reference gridlines */}
+            <div className="pointer-events-none absolute inset-x-0 top-4 bottom-10 flex flex-col justify-between" aria-hidden="true">
+              {[0, 1, 2, 3].map((line) => (
+                <div
+                  key={line}
+                  className={`w-full border-b border-dashed ${isDark ? 'border-[#3D1B17]' : 'border-stone-200/70'}`}
+                />
+              ))}
+            </div>
+
             <div
-              className={`grid items-end h-48 sm:h-52 border-b pb-3 ${
+              className={`relative z-10 grid items-end h-52 sm:h-56 border-b pb-3 ${
                 isFullYearSelected
-                  ? 'grid-cols-12 gap-1.5 sm:gap-3'
+                  ? 'grid-cols-12 gap-1 sm:gap-2.5'
                   : data.last_seven_days.length === 4
                     ? 'grid-cols-4 gap-3 sm:gap-8'
-                    : 'grid-cols-7 gap-2 sm:gap-6'
-              } ${isDark ? 'border-[#60241E]' : 'border-stone-100'}`}
+                    : 'grid-cols-7 gap-2 sm:gap-5'
+              } ${isDark ? 'border-[#60241E]' : 'border-stone-200'}`}
             >
               {data.last_seven_days.map((day, index) => {
                 const heightPercentage = revenueChart[index] ?? 8
+                const hasRevenue = day.revenue > 0
 
                 return (
                   <div key={day.date} className="group relative flex flex-col items-center h-full justify-end">
                     {/* Tooltip on hover */}
-                    <div className="absolute -top-12 z-20 hidden rounded-xl bg-stone-900 px-2.5 py-1.5 text-center text-white shadow-xl group-hover:block transition-all pointer-events-none">
+                    <div className="absolute -top-14 z-30 hidden rounded-xl bg-stone-950/95 border border-white/10 px-3 py-1.5 text-center text-white shadow-xl group-hover:block transition-all pointer-events-none whitespace-nowrap">
                       <p className="text-[10px] font-medium text-stone-400">{day.date}</p>
-                      <p className="text-xs font-bold font-mono">{formatRupiah(day.revenue)}</p>
+                      <p className="text-xs font-bold font-mono text-amber-300">{formatRupiah(day.revenue)}</p>
                       <p className="text-[10px] text-emerald-400 font-medium">{day.orders} Pesanan</p>
                     </div>
 
                     {/* Bar */}
                     <div
                       style={{ height: `${heightPercentage}%` }}
-                      className={`w-full max-w-[44px] rounded-xl transition-colors duration-200 relative overflow-hidden ${
-                        isDark
-                          ? 'bg-[#60241E] group-hover:bg-[#E77B49]'
-                          : 'bg-stone-900 group-hover:bg-red-600'
+                      className={`w-full max-w-[44px] rounded-t-xl rounded-b-md transition-all duration-500 ease-out relative overflow-hidden group-hover:brightness-110 group-hover:scale-[1.03] ${
+                        hasRevenue
+                          ? isDark
+                            ? 'bg-gradient-to-t from-[#9E1B16] via-[#D93832] to-[#F59E0B] shadow-[0_0_16px_rgba(245,158,11,0.22)]'
+                            : 'bg-gradient-to-t from-[#9E1B16] via-[#D93832] to-[#F59E0B] shadow-sm'
+                          : isDark
+                            ? 'bg-[#381612]/80'
+                            : 'bg-stone-200/80'
                       }`}
                     >
-                      <div className="absolute inset-x-0 top-0 h-1.5 bg-white/20" />
+                      <div className="absolute inset-x-0 top-0 h-1.5 bg-white/30" />
                     </div>
 
-                    {/* Day label */}
-                    <span className={`mt-2 text-[11px] font-semibold transition-colors ${
-                      isDark ? 'text-amber-100/70 group-hover:text-white' : 'text-stone-500 group-hover:text-stone-950'
+                    {/* Day/Period label */}
+                    <span className={`mt-2 text-[10px] sm:text-[11px] font-semibold transition-colors ${
+                      isDark ? 'text-amber-100/70 group-hover:text-amber-300' : 'text-stone-500 group-hover:text-stone-950'
                     }`}>
                       {day.label}
                     </span>
@@ -783,7 +826,7 @@ export default function AdminDashboard() {
             <div className={`mt-3 flex items-center justify-between text-xs ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
               <span className="text-[11px]">Data diperbarui real-time per transaksi.</span>
               <span className={`flex items-center gap-1.5 font-medium text-[11px] ${isDark ? 'text-amber-100/80' : 'text-stone-600'}`}>
-                <span className={`h-1.5 w-1.5 rounded-full ${isDark ? 'bg-amber-500' : 'bg-stone-900'}`} /> Omset Harian
+                <span className="h-2 w-2 rounded-full bg-gradient-to-r from-[#D93832] to-[#F59E0B]" /> Omset Periode
               </span>
             </div>
           </div>
