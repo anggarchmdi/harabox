@@ -44,6 +44,13 @@ import PrintOrderModal from '../../components/admin/orders/PrintOrderModal'
 import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal'
 import OrderStatusBadge from '../../components/admin/orders/OrderStatusBadge'
 import PaymentStatusBadge from '../../components/admin/orders/PaymentStatusBadge'
+import {
+  DP_PERCENTAGES,
+  calculateDpAmount,
+  getPaymentOption,
+  resolvePaymentOption,
+  type PaymentOption,
+} from '../../utils/payment'
 import PaymentProofSection from '../../components/admin/orders/PaymentProofSection'
 import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
@@ -387,6 +394,12 @@ export default function AdminOrders() {
       setIsDeletingOrder(false)
     }
   }
+
+  const paymentFormOption = getPaymentOption(
+    paymentForm.payment_status,
+    paymentForm.paid_amount,
+    selectedOrder?.total ?? 0,
+  )
 
   const handleUpdatePayment = async (overrideStatus?: PaymentStatus, overrideAmount?: number) => {
     if (!selectedOrder) return
@@ -1210,15 +1223,18 @@ export default function AdminOrders() {
                       <span className="truncate">Tandai Lunas ({formatRupiah(selectedOrder.total)})</span>
                     </button>
 
-                    <button
-                      type="button"
-                      disabled={updatingPayment}
-                      onClick={() => handleUpdatePayment('dp', Math.round(Number(selectedOrder.total) * 0.5))}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 text-xs font-semibold shadow-2xs active:scale-95 transition disabled:opacity-50 cursor-pointer text-center"
-                    >
-                      <Coins size={13} className="shrink-0" />
-                      <span className="truncate">Catat DP 50% ({formatRupiah(Math.round(Number(selectedOrder.total) * 0.5))})</span>
-                    </button>
+                    {DP_PERCENTAGES.map((percentage) => (
+                      <button
+                        key={percentage}
+                        type="button"
+                        disabled={updatingPayment}
+                        onClick={() => handleUpdatePayment('dp', calculateDpAmount(selectedOrder.total, percentage))}
+                        className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 text-xs font-semibold shadow-2xs active:scale-95 transition disabled:opacity-50 cursor-pointer text-center"
+                      >
+                        <Coins size={13} className="shrink-0" />
+                        <span className="truncate">Catat DP {percentage}% ({formatRupiah(calculateDpAmount(selectedOrder.total, percentage))})</span>
+                      </button>
+                    ))}
 
                     <button
                       type="button"
@@ -1245,19 +1261,17 @@ export default function AdminOrders() {
                         Status Bayar
                       </label>
                       <select
-                        value={paymentForm.payment_status}
+                        value={paymentFormOption}
                         onChange={(e) => {
-                          const newStatus = e.target.value as PaymentStatus
-                          setPaymentForm((prev) => ({
-                            ...prev,
-                            payment_status: newStatus,
-                            paid_amount:
-                              newStatus === 'paid'
-                                ? String(selectedOrder.total)
-                                : newStatus === 'unpaid'
-                                  ? '0'
-                                  : prev.paid_amount,
-                          }))
+                          const option = e.target.value as PaymentOption
+                          setPaymentForm((prev) => {
+                            const next = resolvePaymentOption(option, selectedOrder.total, prev.paid_amount)
+                            return {
+                              ...prev,
+                              payment_status: next.status,
+                              paid_amount: String(next.paidAmount),
+                            }
+                          })
                         }}
                         className={`w-full rounded-xl border px-3 py-2 text-xs font-semibold outline-none transition ${isDark
                             ? 'border-[#382321] bg-[#1E1413] text-white focus:border-[#F59E0B]'
@@ -1265,7 +1279,12 @@ export default function AdminOrders() {
                           }`}
                       >
                         <option value="unpaid">Belum Bayar</option>
-                        <option value="dp">DP Masuk</option>
+                        {DP_PERCENTAGES.map((percentage) => (
+                          <option key={percentage} value={`dp-${percentage}`} disabled={Number(selectedOrder.total) <= 0}>
+                            DP {percentage}%
+                          </option>
+                        ))}
+                        {paymentFormOption === 'dp' && <option value="dp">DP (nominal lain)</option>}
                         <option value="paid">Lunas Penuh</option>
                       </select>
                     </div>

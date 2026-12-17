@@ -34,6 +34,13 @@ import { categoryService } from '../../../services/category.services'
 import { ordersService } from '../../../services/orders.service'
 import { useThemeStore } from '../../../stores/theme.store'
 import { getImageUrl } from '../../../utils/image'
+import {
+  DP_PERCENTAGES,
+  getPaymentOption,
+  getPaymentWarning,
+  resolvePaymentOption,
+  type PaymentOption,
+} from '../../../utils/payment'
 import { TimeInput24 } from '../../../components/ui/TimeInput24'
 import PageLoader from '../../../components/ui/PageLoader'
 import OrderEditDiffModal, {
@@ -427,14 +434,19 @@ export default function EditAdminOrder() {
   }
 
   // Handle Payment Status change auto-fill
-  const handlePaymentStatusChange = (status: PaymentStatus) => {
-    setPaymentStatus(status)
-    if (status === 'paid') {
-      setPaidAmount(total)
-    } else if (status === 'unpaid') {
-      setPaidAmount(0)
-    }
+  const handlePaymentStatusChange = (option: PaymentOption) => {
+    const next = resolvePaymentOption(option, total, paidAmount)
+    setPaymentStatus(next.status)
+    setPaidAmount(next.paidAmount)
   }
+
+  const paymentOption = getPaymentOption(paymentStatus, paidAmount, total)
+  const paymentWarning = getPaymentWarning(
+    paymentStatus,
+    paidAmount,
+    total,
+    Number(order?.total ?? total),
+  )
 
   const computeOrderDiff = (): OrderDiffSummary => {
     const fieldDiffs: FieldDiffItem[] = []
@@ -1805,8 +1817,8 @@ export default function EditAdminOrder() {
                     Status Bayar
                   </label>
                   <select
-                    value={paymentStatus}
-                    onChange={(e) => handlePaymentStatusChange(e.target.value as PaymentStatus)}
+                    value={paymentOption}
+                    onChange={(e) => handlePaymentStatusChange(e.target.value as PaymentOption)}
                     className={`w-full rounded-xl border px-3 py-2 text-xs font-medium focus:outline-none transition ${
                       isDark
                         ? 'border-[#382321] bg-[#1E1413] text-white focus:border-[#95271D]'
@@ -1814,7 +1826,12 @@ export default function EditAdminOrder() {
                     }`}
                   >
                     <option value="unpaid">Belum Bayar</option>
-                    <option value="dp">DP Masuk</option>
+                    {DP_PERCENTAGES.map((percentage) => (
+                      <option key={percentage} value={`dp-${percentage}`} disabled={Number(total) <= 0}>
+                        DP {percentage}%
+                      </option>
+                    ))}
+                    {paymentOption === 'dp' && <option value="dp">DP (nominal lain)</option>}
                     <option value="paid">Lunas</option>
                   </select>
                 </div>
@@ -1839,6 +1856,14 @@ export default function EditAdminOrder() {
                         : 'border-stone-200 bg-stone-50 text-stone-900 focus:border-[#95271D]'
                     }`}
                   />
+                  {paymentWarning && (
+                    <p
+                      role="alert"
+                      className={`mt-1.5 text-[11px] font-medium ${isDark ? 'text-amber-300' : 'text-amber-700'}`}
+                    >
+                      {paymentWarning}
+                    </p>
+                  )}
                 </div>
 
                 {/* Payment Method */}
