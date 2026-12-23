@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
+import useCardPointerFx from '../hooks/useCardPointerFx'
 import { toast } from 'sonner'
 import {
   Bell,
@@ -130,6 +131,9 @@ export default function AdminLayout() {
   const [logoutSubtext, setLogoutSubtext] = useState('Membersihkan kredensial & mengamankan akun admin...')
   const [profileOpen, setProfileOpen] = useState(false)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
+  // Tilt 3D kartu (.arbora-card-hover) untuk semua halaman admin, satu listener terdelegasi
+  const [mainEl, setMainEl] = useState<HTMLElement | null>(null)
+  useCardPointerFx(mainEl)
 
   const navItemRefs = useRef<(HTMLDivElement | null)[]>([])
   const prevActiveIndexRef = useRef<number | null>(null)
@@ -1042,7 +1046,7 @@ export default function AdminLayout() {
         </header>
 
         {/* Page Content Outlet */}
-        <main className="w-full max-w-full overflow-x-clip">
+        <main ref={setMainEl} className="w-full max-w-full overflow-x-clip">
           <Outlet />
         </main>
       </div>
