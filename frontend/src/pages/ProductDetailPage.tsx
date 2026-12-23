@@ -737,9 +737,27 @@ Mohon dicek ketersediaannya dan kirimkan invoice resminya ya. Terima kasih!`
         <PageLoader
           isLoading={true}
           text="Menyiapkan Detail Menu..."
+          onceKey="product-detail"
           subtext="Memuat racikan bumbu dan pilihan paket hidangan Pawon Hara"
           minDuration={600}
         />
+
+        {/* Skeleton saat data dimuat (loader layar penuh hanya tampil sekali per kunjungan) */}
+        <div className="mx-auto max-w-6xl px-5 pt-28 pb-16 lg:px-8 animate-pulse" aria-busy="true" aria-label="Memuat detail menu">
+          <div className={`h-4 w-40 rounded-full ${isDark ? 'bg-white/10' : 'bg-[#E6DACD]'}`} />
+          <div className="mt-6 grid gap-8 lg:grid-cols-2">
+            <div className={`aspect-[4/3] w-full rounded-3xl ${isDark ? 'bg-white/10' : 'bg-[#E6DACD]'}`} />
+            <div className="space-y-4">
+              <div className={`h-3 w-24 rounded-full ${isDark ? 'bg-white/10' : 'bg-[#E6DACD]'}`} />
+              <div className={`h-8 w-3/4 rounded-xl ${isDark ? 'bg-white/10' : 'bg-[#E6DACD]'}`} />
+              <div className={`h-6 w-1/3 rounded-xl ${isDark ? 'bg-white/10' : 'bg-[#E6DACD]'}`} />
+              <div className={`h-3 w-full rounded-full ${isDark ? 'bg-white/5' : 'bg-[#EFE6DC]'}`} />
+              <div className={`h-3 w-5/6 rounded-full ${isDark ? 'bg-white/5' : 'bg-[#EFE6DC]'}`} />
+              <div className={`h-3 w-2/3 rounded-full ${isDark ? 'bg-white/5' : 'bg-[#EFE6DC]'}`} />
+              <div className={`mt-6 h-12 w-full rounded-2xl ${isDark ? 'bg-white/10' : 'bg-[#E6DACD]'}`} />
+            </div>
+          </div>
+        </div>
       </main>
     )
   }
@@ -800,6 +818,7 @@ Mohon dicek ketersediaannya dan kirimkan invoice resminya ya. Terima kasih!`
       <PageLoader
         isLoading={isLoading}
         text="Menyiapkan Menu Pawon Hara..."
+        onceKey="product-detail"
         subtext="Memuat daftar lengkap paket bento, krisbar, dan nasi box spesial"
         minDuration={650}
       />
