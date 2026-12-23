@@ -55,6 +55,8 @@ import PaymentProofSection from '../../components/admin/orders/PaymentProofSecti
 import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
 import useDebounce from '../../hooks/useDebounce'
+import TypingText from '../../components/ui/TypingText'
+import AnimatedNumber from '../../components/ui/AnimatedNumber'
 
 function formatDate(date: string) {
   if (!date) return '-'
@@ -474,7 +476,7 @@ export default function AdminOrders() {
       >
         {/* Page Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="space-y-1.5">
+          <div className="arbora-reveal space-y-1.5">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400">
               <span className="flex h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse" />
               <span className="text-[10px] font-bold uppercase tracking-wider">
@@ -487,7 +489,7 @@ export default function AdminOrders() {
                 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'
                   }`}
               >
-                Pesanan Masuk
+                <TypingText text="Pesanan Masuk" speedMs={24} />
               </h1>
               <span
                 className={`text-xs font-semibold px-2.5 py-0.5 rounded-full border ${isDark
@@ -508,7 +510,7 @@ export default function AdminOrders() {
           </div>
 
           {/* Action Buttons Group */}
-          <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <div className="arbora-reveal [--r:200ms] flex flex-wrap items-center gap-2 self-start sm:self-auto">
             <Link
               to="/admin/orders/create"
               className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#95271D] to-[#7D1E16] hover:from-[#A82D22] hover:to-[#8E2219] text-white px-3.5 py-2 text-xs font-bold shadow-sm shadow-red-950/20 active:scale-95 transition cursor-pointer"
@@ -557,7 +559,7 @@ export default function AdminOrders() {
               setSearch('')
               setPage(1)
             }}
-            className={`rounded-2xl border p-4.5 shadow-xs transition-all cursor-pointer group ${isDark
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-1 relative overflow-hidden rounded-2xl border p-4.5 shadow-xs transition-all cursor-pointer group ${isDark
                 ? 'border-[#382321] bg-[#1C1312] hover:border-amber-600/40'
                 : 'border-stone-200/90 bg-white hover:border-amber-600/40'
               }`}
@@ -566,7 +568,7 @@ export default function AdminOrders() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${isDark
+                  className={`arbora-icon-pop flex h-10 w-10 items-center justify-center rounded-xl transition ${isDark
                       ? 'bg-[#291A18] text-amber-400 group-hover:bg-[#34221F]'
                       : 'bg-stone-100 text-stone-700 group-hover:bg-amber-50 group-hover:text-amber-700'
                     }`}
@@ -578,7 +580,7 @@ export default function AdminOrders() {
                     Total Pesanan Masuk
                   </p>
                   <p className={`text-xl font-bold font-mono tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>
-                    {pagination?.total ?? orders.length}
+                    <AnimatedNumber delay={260} value={pagination?.total ?? orders.length} />
                   </p>
                 </div>
               </div>
@@ -594,7 +596,7 @@ export default function AdminOrders() {
               setSelectedStatus('pending')
               setPage(1)
             }}
-            className={`rounded-2xl border p-4.5 shadow-xs transition-all cursor-pointer group ${selectedStatus === 'pending'
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-2 relative overflow-hidden rounded-2xl border p-4.5 shadow-xs transition-all cursor-pointer group ${selectedStatus === 'pending'
                 ? isDark
                   ? 'border-amber-600/70 bg-[#241715] ring-1 ring-amber-500/20'
                   : 'border-amber-400 bg-amber-50/40 ring-1 ring-amber-400/30'
@@ -607,7 +609,7 @@ export default function AdminOrders() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${isDark
+                  className={`arbora-icon-pop flex h-10 w-10 items-center justify-center rounded-xl transition ${isDark
                       ? 'bg-amber-950/40 text-amber-400 group-hover:bg-amber-900/40'
                       : 'bg-amber-50 text-amber-700 group-hover:bg-amber-100'
                     }`}
@@ -619,7 +621,7 @@ export default function AdminOrders() {
                     Perlu Konfirmasi
                   </p>
                   <p className={`text-xl font-bold font-mono tracking-tight ${isDark ? 'text-amber-300' : 'text-amber-800'}`}>
-                    {pendingCount}
+                    <AnimatedNumber delay={340} value={pendingCount} />
                   </p>
                 </div>
               </div>
@@ -638,7 +640,7 @@ export default function AdminOrders() {
               setTimeFilter('today')
               setPage(1)
             }}
-            className={`rounded-2xl border p-4.5 shadow-xs transition-all cursor-pointer group ${timeFilter === 'today'
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-3 relative overflow-hidden rounded-2xl border p-4.5 shadow-xs transition-all cursor-pointer group ${timeFilter === 'today'
                 ? isDark
                   ? 'border-emerald-600/70 bg-[#1A261E] ring-1 ring-emerald-500/20'
                   : 'border-emerald-500 bg-emerald-50/60 ring-1 ring-emerald-400/30'
@@ -651,7 +653,7 @@ export default function AdminOrders() {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl transition ${timeFilter === 'today'
+                  className={`arbora-icon-pop flex h-10 w-10 items-center justify-center rounded-xl transition ${timeFilter === 'today'
                       ? 'bg-emerald-500 text-white'
                       : isDark
                         ? 'bg-emerald-950/40 text-emerald-400'
@@ -665,7 +667,7 @@ export default function AdminOrders() {
                     Pesanan Hari Ini
                   </p>
                   <p className={`text-xl font-bold font-mono tracking-tight ${isDark ? 'text-emerald-300' : 'text-emerald-800'}`}>
-                    {todayOrdersCount}
+                    <AnimatedNumber delay={420} value={todayOrdersCount} />
                   </p>
                 </div>
               </div>
@@ -678,7 +680,7 @@ export default function AdminOrders() {
 
         {/* Unified Control & Filter Toolbar */}
         <div
-          className={`rounded-2xl border p-3.5 sm:p-4 shadow-xs space-y-3 transition-all ${isDark
+          className={`animate-arbora-card stagger-4 rounded-2xl border p-3.5 sm:p-4 shadow-xs space-y-3 transition-all ${isDark
               ? 'border-[#382321] bg-[#18100F]'
               : 'border-stone-200/90 bg-white'
             }`}

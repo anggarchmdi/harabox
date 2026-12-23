@@ -19,6 +19,8 @@ import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
 import { useThemeStore } from '../../stores/theme.store'
 import useDebounce from '../../hooks/useDebounce'
+import TypingText from '../../components/ui/TypingText'
+import AnimatedNumber from '../../components/ui/AnimatedNumber'
 
 export default function AdminTestimonials() {
   const isDark = useThemeStore((state) => state.theme === 'dark')
@@ -161,9 +163,9 @@ export default function AdminTestimonials() {
       {/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="arbora-reveal flex items-center gap-2">
             <h1 className={`text-xl sm:text-2xl font-black tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>
-              Testimoni & Ulasan Pelanggan
+              <TypingText text="Testimoni & Ulasan Pelanggan" speedMs={24} />
             </h1>
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${
               isDark
@@ -181,7 +183,7 @@ export default function AdminTestimonials() {
         <button
           type="button"
           onClick={() => setIsModalOpen(true)}
-          className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold transition shadow-sm self-start sm:self-auto cursor-pointer ${
+          className={`arbora-reveal [--r:200ms] inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-xs sm:text-sm font-bold transition shadow-sm self-start sm:self-auto cursor-pointer ${
             isDark
               ? 'bg-red-500 border border-[#60241E] text-stone-200 hover:bg-red-700 transition transform hover:scale-95 duration-300'
               : 'bg-stone-900 text-white hover:bg-stone-800'
@@ -194,7 +196,7 @@ export default function AdminTestimonials() {
 
       {/* Ringkasan Statistik */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className={`rounded-2xl border p-4 sm:p-5 shadow-xs ${
+        <div className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-1 relative overflow-hidden rounded-2xl border p-4 sm:p-5 shadow-xs ${
           isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/80 bg-white'
         }`}>
           <div className="flex items-center justify-between">
@@ -205,11 +207,11 @@ export default function AdminTestimonials() {
               <MessageSquareQuote size={16} />
             </div>
           </div>
-          <div className={`mt-3 text-2xl font-black ${isDark ? 'text-white' : 'text-stone-900'}`}>{summary.total}</div>
+          <div className={`mt-3 text-2xl font-black ${isDark ? 'text-white' : 'text-stone-900'}`}><AnimatedNumber delay={260} value={summary.total} /></div>
           <p className={`text-[11px] mt-0.5 ${isDark ? 'text-stone-500' : 'text-stone-400'}`}>Semua ulasan yang tercatat</p>
         </div>
 
-        <div className={`rounded-2xl border p-4 sm:p-5 shadow-xs ${
+        <div className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-2 relative overflow-hidden rounded-2xl border p-4 sm:p-5 shadow-xs ${
           isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-emerald-200/80 bg-emerald-50/40'
         }`}>
           <div className="flex items-center justify-between">
@@ -220,11 +222,11 @@ export default function AdminTestimonials() {
               <Eye size={16} />
             </div>
           </div>
-          <div className={`mt-3 text-2xl font-black ${isDark ? 'text-emerald-300' : 'text-emerald-900'}`}>{summary.displayed}</div>
+          <div className={`mt-3 text-2xl font-black ${isDark ? 'text-emerald-300' : 'text-emerald-900'}`}><AnimatedNumber delay={340} value={summary.displayed} /></div>
           <p className={`text-[11px] mt-0.5 ${isDark ? 'text-emerald-400/70' : 'text-emerald-700/70'}`}>Aktif di slider homepage</p>
         </div>
 
-        <div className={`rounded-2xl border p-4 sm:p-5 shadow-xs ${
+        <div className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-3 relative overflow-hidden rounded-2xl border p-4 sm:p-5 shadow-xs ${
           isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-amber-200/80 bg-amber-50/40'
         }`}>
           <div className="flex items-center justify-between">
@@ -235,11 +237,11 @@ export default function AdminTestimonials() {
               <EyeOff size={16} />
             </div>
           </div>
-          <div className={`mt-3 text-2xl font-black ${isDark ? 'text-amber-300' : 'text-amber-900'}`}>{summary.hidden}</div>
+          <div className={`mt-3 text-2xl font-black ${isDark ? 'text-amber-300' : 'text-amber-900'}`}><AnimatedNumber delay={420} value={summary.hidden} /></div>
           <p className={`text-[11px] mt-0.5 ${isDark ? 'text-amber-400/70' : 'text-amber-700/70'}`}>Tidak muncul di homepage</p>
         </div>
 
-        <div className={`rounded-2xl border p-4 sm:p-5 shadow-xs ${
+        <div className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-4 relative overflow-hidden rounded-2xl border p-4 sm:p-5 shadow-xs ${
           isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/80 bg-white'
         }`}>
           <div className="flex items-center justify-between">
@@ -251,7 +253,7 @@ export default function AdminTestimonials() {
             </div>
           </div>
           <div className={`mt-3 text-2xl font-black flex items-center gap-1.5 ${isDark ? 'text-white' : 'text-stone-900'}`}>
-            {summary.average_rating}
+            <AnimatedNumber delay={500} value={summary.average_rating} formatter={(v) => v.toFixed(1)} />
             <span className="text-xs font-bold text-amber-500">/ 5.0</span>
           </div>
           <p className={`text-[11px] mt-0.5 ${isDark ? 'text-stone-500' : 'text-stone-400'}`}>Tingkat kepuasan pesanan</p>
@@ -259,7 +261,7 @@ export default function AdminTestimonials() {
       </div>
 
       {/* Toolbar & Filter */}
-      <div className={`rounded-3xl border p-4 sm:p-5 shadow-xs space-y-4 ${
+      <div className={`animate-arbora-card stagger-5 rounded-3xl border p-4 sm:p-5 shadow-xs space-y-4 ${
         isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/80 bg-white'
       }`}>
         <div className="flex flex-col md:flex-row gap-3 items-center justify-between">
@@ -381,8 +383,8 @@ export default function AdminTestimonials() {
                   </td>
                 </tr>
               ) : (
-                testimonials.map((item) => (
-                  <tr key={item.id} className={`transition ${isDark ? 'hover:bg-[#2D120F]' : 'hover:bg-stone-50/70'}`}>
+                testimonials.map((item, rowIndex) => (
+                  <tr key={item.id} style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in transition ${isDark ? 'hover:bg-[#2D120F]' : 'hover:bg-stone-50/70'}`}>
                     {/* Nama & Instansi */}
                     <td className="px-4 py-3.5 align-top">
                       <div className={`font-black ${isDark ? 'text-white' : 'text-stone-900'}`}>{item.name}</div>

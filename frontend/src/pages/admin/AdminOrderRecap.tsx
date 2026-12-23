@@ -29,6 +29,8 @@ import { useThemeStore } from '../../stores/theme.store'
 import OrderStatusBadge from '../../components/admin/orders/OrderStatusBadge'
 import PaymentStatusBadge from '../../components/admin/orders/PaymentStatusBadge'
 import useDebounce from '../../hooks/useDebounce'
+import TypingText from '../../components/ui/TypingText'
+import AnimatedNumber from '../../components/ui/AnimatedNumber'
 
 function formatRupiah(value: string | number) {
   return new Intl.NumberFormat('id-ID', {
@@ -279,7 +281,7 @@ export default function AdminOrderRecap() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="arbora-reveal flex items-center gap-2">
             <span className="flex h-2 w-2 rounded-full bg-red-600" />
             <p className="text-xs font-bold uppercase tracking-wider text-red-600">
               Laporan & Pembukuan
@@ -289,7 +291,7 @@ export default function AdminOrderRecap() {
             className={`mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'
               }`}
           >
-            Rekapitulasi Data Pesanan
+            <TypingText text="Rekapitulasi Data Pesanan" speedMs={24} />
           </h1>
           <p
             className={`mt-1 text-xs sm:text-sm max-w-2xl ${isDark ? 'text-amber-100/70' : 'text-stone-500'
@@ -300,7 +302,7 @@ export default function AdminOrderRecap() {
         </div>
 
         {/* Top Actions */}
-        <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <div className="arbora-reveal [--r:200ms] flex flex-wrap items-center gap-2.5 sm:gap-3">
           <button
             type="button"
             onClick={() => refetch()}
@@ -331,7 +333,7 @@ export default function AdminOrderRecap() {
 
       {/* Filter Controls Panel */}
       <div
-        className={`rounded-2xl border p-4 sm:p-5 shadow-2xs ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
+        className={`animate-arbora-card stagger-2 rounded-2xl border p-4 sm:p-5 shadow-2xs ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}
       >
         {/* Filter Header & Active Period Badge */}
@@ -707,12 +709,12 @@ export default function AdminOrderRecap() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {/* Total Orders Card */}
         <div
-          className={`rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-1 relative overflow-hidden rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
             }`}
         >
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-red-950/60 text-red-400' : 'bg-red-50 text-red-600'
+              className={`arbora-icon-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-red-950/60 text-red-400' : 'bg-red-50 text-red-600'
                 }`}
             >
               <ShoppingBag size={20} />
@@ -722,7 +724,7 @@ export default function AdminOrderRecap() {
                 Total Pesanan
               </p>
               <p className="text-xl font-extrabold tracking-tight">
-                {isLoading ? '...' : (summary ? summary.total_orders.toLocaleString('id-ID') : '0')}
+                {isLoading ? '...' : <AnimatedNumber delay={260} value={summary?.total_orders ?? 0} />}
               </p>
             </div>
           </div>
@@ -739,12 +741,12 @@ export default function AdminOrderRecap() {
 
         {/* Total Portions Card */}
         <div
-          className={`rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-2 relative overflow-hidden rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
             }`}
         >
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-amber-950/60 text-amber-400' : 'bg-amber-50 text-amber-600'
+              className={`arbora-icon-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-amber-950/60 text-amber-400' : 'bg-amber-50 text-amber-600'
                 }`}
             >
               <Package size={20} />
@@ -754,7 +756,7 @@ export default function AdminOrderRecap() {
                 Total Porsi (Box)
               </p>
               <p className="text-xl font-extrabold tracking-tight">
-                {isLoading ? '...' : (summary ? summary.total_portions.toLocaleString('id-ID') : '0')}
+                {isLoading ? '...' : <AnimatedNumber delay={340} value={summary?.total_portions ?? 0} />}
               </p>
             </div>
           </div>
@@ -765,12 +767,12 @@ export default function AdminOrderRecap() {
 
         {/* Total Revenue Card */}
         <div
-          className={`rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-3 relative overflow-hidden rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
             }`}
         >
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-emerald-950/60 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
+              className={`arbora-icon-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-emerald-950/60 text-emerald-400' : 'bg-emerald-50 text-emerald-600'
                 }`}
             >
               <TrendingUp size={20} />
@@ -780,7 +782,7 @@ export default function AdminOrderRecap() {
                 Total Omset (Gross)
               </p>
               <p className="text-lg font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">
-                {isLoading ? '...' : (summary ? formatRupiah(summary.total_revenue) : 'Rp 0')}
+                {isLoading ? '...' : <AnimatedNumber delay={420} value={Number(summary?.total_revenue ?? 0)} formatter={(v) => formatRupiah(Math.round(v))} />}
               </p>
             </div>
           </div>
@@ -791,12 +793,12 @@ export default function AdminOrderRecap() {
 
         {/* Total Paid Card */}
         <div
-          className={`rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-4 relative overflow-hidden rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
             }`}
         >
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-blue-950/60 text-blue-400' : 'bg-blue-50 text-blue-600'
+              className={`arbora-icon-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-blue-950/60 text-blue-400' : 'bg-blue-50 text-blue-600'
                 }`}
             >
               <Coins size={20} />
@@ -806,7 +808,7 @@ export default function AdminOrderRecap() {
                 Pembayaran Masuk
               </p>
               <p className="text-lg font-extrabold tracking-tight text-blue-600 dark:text-blue-400">
-                {isLoading ? '...' : (summary ? formatRupiah(summary.total_paid) : 'Rp 0')}
+                {isLoading ? '...' : <AnimatedNumber delay={500} value={Number(summary?.total_paid ?? 0)} formatter={(v) => formatRupiah(Math.round(v))} />}
               </p>
             </div>
           </div>
@@ -818,12 +820,12 @@ export default function AdminOrderRecap() {
 
         {/* Total Unpaid / Sisa Piutang Card */}
         <div
-          className={`rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-5 relative overflow-hidden rounded-2xl border p-4.5 shadow-2xs relative overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
             }`}
         >
           <div className="flex items-center gap-3">
             <div
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-rose-950/60 text-rose-400' : 'bg-rose-50 text-rose-600'
+              className={`arbora-icon-pop flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${isDark ? 'bg-rose-950/60 text-rose-400' : 'bg-rose-50 text-rose-600'
                 }`}
             >
               <Receipt size={20} />
@@ -833,7 +835,7 @@ export default function AdminOrderRecap() {
                 Sisa Tagihan (Piutang)
               </p>
               <p className="text-lg font-extrabold tracking-tight text-rose-600 dark:text-rose-400">
-                {isLoading ? '...' : (summary ? formatRupiah(summary.total_unpaid) : 'Rp 0')}
+                {isLoading ? '...' : <AnimatedNumber delay={580} value={Number(summary?.total_unpaid ?? 0)} formatter={(v) => formatRupiah(Math.round(v))} />}
               </p>
             </div>
           </div>
@@ -845,7 +847,7 @@ export default function AdminOrderRecap() {
 
       {/* Data Table Preview */}
       <div
-        className={`overflow-hidden rounded-2xl border shadow-2xs ${isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/80 bg-white'
+        className={`animate-arbora-card stagger-6 overflow-hidden rounded-2xl border shadow-2xs ${isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/80 bg-white'
           }`}
       >
         {/* Table Header Bar */}
@@ -931,7 +933,7 @@ export default function AdminOrderRecap() {
                   return (
                     <tr
                       key={order.id}
-                      className={`transition-colors ${isDark ? 'hover:bg-[#2D120F]/50' : 'hover:bg-stone-50/80'
+                      style={{ ['--i' as string]: Math.min(index, 12) }} className={`arbora-row-in transition-colors ${isDark ? 'hover:bg-[#2D120F]/50' : 'hover:bg-stone-50/80'
                         }`}
                     >
                       {/* ID & No */}

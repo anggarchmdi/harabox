@@ -22,6 +22,8 @@ import Pagination from '../../components/ui/Pagination'
 import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal'
 import { useThemeStore } from '../../stores/theme.store'
 import useDebounce from '../../hooks/useDebounce'
+import TypingText from '../../components/ui/TypingText'
+import AnimatedNumber from '../../components/ui/AnimatedNumber'
 
 const initialForm: CategoryForm = {
   name: '',
@@ -236,8 +238,8 @@ export default function AdminCategories() {
       {/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className={`text-xl sm:text-2xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>
-            Kategori Menu
+          <h1 className={`arbora-reveal text-xl sm:text-2xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>
+            <TypingText text="Kategori Menu" speedMs={24} />
           </h1>
           <p className={`mt-1 text-xs sm:text-sm ${isDark ? 'text-amber-100/60' : 'text-stone-500'}`}>
             Kelola pengelompokan menu dan katalog pesanan HaraBox
@@ -247,7 +249,7 @@ export default function AdminCategories() {
         <button
           type="button"
           onClick={openCreateModal}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:cursor-pointer transform hover:scale-95 duration-300 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-red-700 active:scale-95"
+          className="arbora-reveal [--r:200ms] inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 hover:cursor-pointer transform hover:scale-95 duration-300 px-5 py-2.5 sm:py-3 text-xs sm:text-sm font-semibold text-white shadow-xs transition hover:bg-red-700 active:scale-95"
         >
           <Plus size={18} />
           <span>Tambah Kategori</span>
@@ -256,24 +258,24 @@ export default function AdminCategories() {
 
       {/* Metrics Row */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className={`flex items-center gap-3.5 rounded-2xl border p-4 sm:p-5 shadow-2xs ${
+        <div className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-1 relative overflow-hidden flex items-center gap-3.5 rounded-2xl border p-4 sm:p-5 shadow-2xs ${
           isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
         }`}>
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+          <div className={`arbora-icon-pop flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
             isDark ? 'bg-red-950/60 text-red-400' : 'bg-red-50 text-red-700'
           }`}>
             <Layers size={20} />
           </div>
           <div>
             <p className={`text-xs font-medium ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>Total Kategori</p>
-            <p className={`text-xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>{totalCategories}</p>
+            <p className={`text-xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}><AnimatedNumber delay={260} value={totalCategories} /></p>
           </div>
         </div>
 
-        <div className={`flex items-center gap-3.5 rounded-2xl border p-4 sm:p-5 shadow-2xs ${
+        <div className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-2 relative overflow-hidden flex items-center gap-3.5 rounded-2xl border p-4 sm:p-5 shadow-2xs ${
           isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
         }`}>
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+          <div className={`arbora-icon-pop flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
             isDark ? 'bg-amber-950/60 text-amber-400' : 'bg-amber-50 text-amber-700'
           }`}>
             <UtensilsCrossed size={20} />
@@ -281,15 +283,15 @@ export default function AdminCategories() {
           <div>
             <p className={`text-xs font-medium ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>Produk Terkategori</p>
             <p className={`text-xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>
-              {isLoading ? '...' : totalProducts} menu
+              {isLoading ? '...' : <AnimatedNumber delay={340} value={totalProducts} />} menu
             </p>
           </div>
         </div>
 
-        <div className={`flex items-center gap-3.5 rounded-2xl border p-4 sm:p-5 shadow-2xs ${
+        <div className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-3 relative overflow-hidden flex items-center gap-3.5 rounded-2xl border p-4 sm:p-5 shadow-2xs ${
           isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
         }`}>
-          <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
+          <div className={`arbora-icon-pop flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
             isDark ? 'bg-emerald-950/60 text-emerald-400' : 'bg-emerald-50 text-emerald-700'
           }`}>
             <FolderOpen size={20} />
@@ -302,7 +304,7 @@ export default function AdminCategories() {
       </div>
 
       {/* Toolbar / Search */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="animate-arbora-card stagger-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative w-full sm:max-w-sm">
           <Search
             size={16}
@@ -341,7 +343,7 @@ export default function AdminCategories() {
 
       {/* Main Content Area */}
       {isLoading ? (
-        <div className={`flex min-h-[320px] items-center justify-center rounded-2xl border shadow-2xs ${
+        <div className={`animate-arbora-card stagger-5 flex min-h-[320px] items-center justify-center rounded-2xl border shadow-2xs ${
           isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
         }`}>
           <div className="text-center">
@@ -354,7 +356,7 @@ export default function AdminCategories() {
           </div>
         </div>
       ) : filteredCategories.length === 0 ? (
-        <div className={`rounded-2xl border px-6 py-16 text-center shadow-2xs ${
+        <div className={`animate-arbora-card stagger-5 rounded-2xl border px-6 py-16 text-center shadow-2xs ${
           isDark
             ? 'border-[#60241E] bg-[#240E0C]'
             : 'border-dashed border-stone-200 bg-white'
@@ -386,7 +388,7 @@ export default function AdminCategories() {
       ) : (
         <div className="space-y-4">
           {/* Desktop Table View (hidden on md and down) */}
-          <div className={`hidden md:block overflow-hidden rounded-2xl border shadow-2xs ${
+          <div className={`animate-arbora-card stagger-5 hidden md:block overflow-hidden rounded-2xl border shadow-2xs ${
             isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className="overflow-x-auto">
@@ -405,10 +407,10 @@ export default function AdminCategories() {
                 <tbody className={`divide-y text-sm ${
                   isDark ? 'divide-[#60241E]/40 text-stone-200' : 'divide-stone-100'
                 }`}>
-                  {filteredCategories.map((category) => (
+                  {filteredCategories.map((category, rowIndex) => (
                     <tr
                       key={category.id}
-                      className={`group transition ${
+                      style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in group transition ${
                         isDark ? 'hover:bg-[#2D120F]' : 'hover:bg-stone-50/50'
                       }`}
                     >
@@ -506,7 +508,7 @@ export default function AdminCategories() {
           </div>
 
           {/* Mobile Responsive Cards View (block md:hidden) */}
-          <div className="block md:hidden space-y-3">
+          <div className="animate-arbora-card stagger-5 block md:hidden space-y-3">
             {filteredCategories.map((category) => (
               <div
                 key={category.id}

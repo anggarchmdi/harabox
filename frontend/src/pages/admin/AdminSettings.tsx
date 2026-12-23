@@ -19,6 +19,7 @@ import { settingsService } from '../../services/settings.service'
 import type { CapacityOverride, CapacitySummary } from '../../types/capacity'
 import PageLoader from '../../components/ui/PageLoader'
 import { useThemeStore } from '../../stores/theme.store'
+import TypingText from '../../components/ui/TypingText'
 
 export default function AdminSettings() {
   const isDark = useThemeStore((state) => state.theme === 'dark')
@@ -174,7 +175,7 @@ export default function AdminSettings() {
       <div className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5 border-b pb-5 sm:pb-6 ${
         isDark ? 'border-[#382321]' : 'border-stone-200'
       }`}>
-        <div className="space-y-1">
+        <div className="arbora-reveal space-y-1">
           <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-500 dark:text-amber-400 uppercase tracking-wider">
             <Sliders size={13} className="shrink-0" />
             <span>Operasional • Konfigurasi Dapur</span>
@@ -183,7 +184,7 @@ export default function AdminSettings() {
           <h1 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight ${
             isDark ? 'text-white' : 'text-stone-950'
           }`}>
-            Pengaturan & Kapasitas Dapur
+            <TypingText text="Pengaturan & Kapasitas Dapur" speedMs={24} />
           </h1>
 
           <p className={`text-xs sm:text-sm max-w-2xl font-normal ${
@@ -195,7 +196,7 @@ export default function AdminSettings() {
 
         <button
           onClick={() => handleOpenNewOverride()}
-          className="inline-flex items-center justify-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#95271D] to-[#7D1E16] hover:from-[#A82D22] hover:to-[#8E2219] text-white font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 self-start sm:self-auto cursor-pointer shrink-0"
+          className="arbora-reveal [--r:200ms] inline-flex items-center justify-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-gradient-to-r from-[#95271D] to-[#7D1E16] hover:from-[#A82D22] hover:to-[#8E2219] text-white font-bold text-xs sm:text-sm shadow-xs transition active:scale-95 self-start sm:self-auto cursor-pointer shrink-0"
         >
           <Plus size={15} />
           <span>Atur Tanggal Khusus</span>
@@ -203,7 +204,7 @@ export default function AdminSettings() {
       </div>
 
       {/* Info Banner: Rule Bisnis Kuota */}
-      <div className={`rounded-2xl border p-3.5 sm:p-4.5 flex items-start gap-3 shadow-2xs ${
+      <div className={`animate-arbora-card stagger-2 rounded-2xl border p-3.5 sm:p-4.5 flex items-start gap-3 shadow-2xs ${
         isDark
           ? 'border-amber-500/25 bg-amber-950/15 text-amber-100'
           : 'border-amber-200 bg-amber-50/70 text-amber-950'
@@ -229,7 +230,7 @@ export default function AdminSettings() {
 
       {/* Section 1: Default Daily Capacity Card */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
-        <div className={`lg:col-span-1 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-2xs flex flex-col justify-between ${
+        <div className={`animate-arbora-card stagger-3 lg:col-span-1 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-2xs flex flex-col justify-between ${
           isDark ? 'border-[#382321] bg-[#18100F]' : 'border-stone-200/90 bg-white'
         }`}>
           <div>
@@ -384,7 +385,7 @@ export default function AdminSettings() {
         </div>
 
         {/* Section 2: Overrides Table & Mobile Card List */}
-        <div className={`lg:col-span-2 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-2xs ${
+        <div className={`animate-arbora-card stagger-4 lg:col-span-2 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-2xs ${
           isDark ? 'border-[#382321] bg-[#18100F]' : 'border-stone-200/90 bg-white'
         }`}>
           <div className="flex items-center justify-between mb-3.5">
@@ -516,8 +517,8 @@ export default function AdminSettings() {
                     </tr>
                   </thead>
                   <tbody className={`divide-y ${isDark ? 'divide-[#382321]/60' : 'divide-stone-100'}`}>
-                    {overridesList.map((item) => (
-                      <tr key={item.id} className={`transition ${
+                    {overridesList.map((item, rowIndex) => (
+                      <tr key={item.id} style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in transition ${
                         isDark ? 'hover:bg-[#1E1413]' : 'hover:bg-stone-50'
                       }`}>
                         <td className={`py-3 px-3 font-bold whitespace-nowrap ${

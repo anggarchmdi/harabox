@@ -31,6 +31,8 @@ import { useThemeStore } from '../../stores/theme.store'
 import useDebounce from '../../hooks/useDebounce'
 import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
+import TypingText from '../../components/ui/TypingText'
+import AnimatedNumber from '../../components/ui/AnimatedNumber'
 
 function formatYMD(d: Date): string {
   const year = d.getFullYear()
@@ -282,7 +284,7 @@ export default function AdminActivityLogs() {
       }`}>
         {/* Navigation & Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-          <div className="space-y-2">
+          <div className="arbora-reveal space-y-2">
             <button
               type="button"
               onClick={() => navigate('/admin/users')}
@@ -302,7 +304,7 @@ export default function AdminActivityLogs() {
             </div>
 
             <h1 className={`text-2xl sm:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
-              Log Aktivitas Admin
+              <TypingText text="Log Aktivitas Admin" speedMs={24} />
             </h1>
 
             <p className={`text-xs sm:text-sm max-w-2xl ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>
@@ -311,7 +313,7 @@ export default function AdminActivityLogs() {
           </div>
 
           {/* Quick Actions */}
-          <div className="flex items-center gap-2.5">
+          <div className="arbora-reveal [--r:200ms] flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => setPruneModalOpen(true)}
@@ -331,7 +333,7 @@ export default function AdminActivityLogs() {
         {/* Stats Row */}
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <div
-            className={`rounded-2xl border p-4 shadow-2xs transition ${
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-1 relative overflow-hidden rounded-2xl border p-4 shadow-2xs transition ${
               isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200'
             }`}
           >
@@ -340,13 +342,13 @@ export default function AdminActivityLogs() {
               <Sparkles size={16} className="text-amber-400" />
             </div>
             <p className={`mt-2 text-2xl font-bold ${isDark ? 'text-white' : 'text-stone-900'}`}>
-              {stats?.total_logs ?? 0}
+              <AnimatedNumber delay={260} value={stats?.total_logs ?? 0} />
             </p>
             <p className="mt-1 text-[11px] text-stone-400">Aktivitas tercatat</p>
           </div>
 
           <div
-            className={`rounded-2xl border p-4 shadow-2xs transition ${
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-2 relative overflow-hidden rounded-2xl border p-4 shadow-2xs transition ${
               isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200'
             }`}
           >
@@ -355,13 +357,13 @@ export default function AdminActivityLogs() {
               <Trash2 size={16} className="text-rose-400" />
             </div>
             <p className="mt-2 text-2xl font-bold text-rose-500">
-              {stats?.delete_actions ?? 0}
+              <AnimatedNumber delay={340} value={stats?.delete_actions ?? 0} />
             </p>
             <p className="mt-1 text-[11px] text-stone-400">Tindakan kritis / hapus</p>
           </div>
 
           <div
-            className={`rounded-2xl border p-4 shadow-2xs transition ${
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-3 relative overflow-hidden rounded-2xl border p-4 shadow-2xs transition ${
               isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200'
             }`}
           >
@@ -370,13 +372,13 @@ export default function AdminActivityLogs() {
               <Clock size={16} className="text-amber-400" />
             </div>
             <p className={`mt-2 text-2xl font-bold ${isDark ? 'text-white' : 'text-stone-900'}`}>
-              {stats?.today_logs ?? 0}
+              <AnimatedNumber delay={420} value={stats?.today_logs ?? 0} />
             </p>
             <p className="mt-1 text-[11px] text-stone-400">Hari ini ({new Date().toLocaleDateString('id-ID')})</p>
           </div>
 
           <div
-            className={`rounded-2xl border p-4 shadow-2xs transition ${
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-4 relative overflow-hidden rounded-2xl border p-4 shadow-2xs transition ${
               isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200'
             }`}
           >
@@ -393,7 +395,7 @@ export default function AdminActivityLogs() {
 
         {/* Filter & Search Bar */}
         <div
-          className={`rounded-2xl border p-4 shadow-2xs space-y-3 ${
+          className={`animate-arbora-card stagger-5 rounded-2xl border p-4 shadow-2xs space-y-3 ${
             isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200'
           }`}
         >
@@ -628,7 +630,7 @@ export default function AdminActivityLogs() {
         {/* Logs Table / Cards */}
         {logs.length === 0 ? (
           <div
-            className={`rounded-2xl border border-dashed px-6 py-16 text-center ${
+            className={`animate-arbora-card stagger-6 rounded-2xl border border-dashed px-6 py-16 text-center ${
               isDark ? 'border-[#5E221C] bg-[#180A08]' : 'border-stone-200 bg-white'
             }`}
           >
@@ -646,7 +648,7 @@ export default function AdminActivityLogs() {
           </div>
         ) : (
           <div
-            className={`rounded-2xl border shadow-2xs overflow-hidden ${
+            className={`animate-arbora-card stagger-6 rounded-2xl border shadow-2xs overflow-hidden ${
               isDark ? 'border-[#5E221C] bg-[#180A08]' : 'border-stone-200 bg-white'
             }`}
           >
@@ -677,7 +679,7 @@ export default function AdminActivityLogs() {
                 </thead>
 
                 <tbody className={`divide-y text-xs ${isDark ? 'divide-[#5E221C]/60' : 'divide-stone-100'}`}>
-                  {logs.map((log) => {
+                  {logs.map((log, rowIndex) => {
                     const dateObj = new Date(log.created_at)
                     const formattedDate = dateObj.toLocaleDateString('id-ID', {
                       day: 'numeric',
@@ -693,7 +695,7 @@ export default function AdminActivityLogs() {
                     return (
                       <tr
                         key={log.id}
-                        className={`transition ${isDark ? 'hover:bg-[#25100D]/50' : 'hover:bg-stone-50/70'}`}
+                        style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in transition ${isDark ? 'hover:bg-[#25100D]/50' : 'hover:bg-stone-50/70'}`}
                       >
                         {/* Admin Actor */}
                         <td className="px-5 py-4 whitespace-nowrap">
