@@ -86,7 +86,7 @@ export default function AdminOrdersCalendar() {
   }, [currentYear, currentMonth])
 
   // Fetch calendar orders data
-  const { data: calendarData, isLoading, isFetching, refetch } = useQuery({
+  const { data: calendarData, isFetching, refetch } = useQuery({
     queryKey: ['admin-orders-calendar', monthParam],
     queryFn: () => ordersService.getCalendar(monthParam),
   })

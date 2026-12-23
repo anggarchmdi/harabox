@@ -7,7 +7,6 @@ import {
   Bell,
   Boxes,
   ChevronDown,
-  ChevronLeft,
   ExternalLink,
   FileSpreadsheet,
   CalendarDays,
@@ -126,8 +125,8 @@ export default function AdminLayout() {
   const isDark = theme === 'dark'
 
   const [isLoggingOut, setIsLoggingOut] = useState(false)
-  const [logoutText, setLogoutText] = useState('Mengakhiri Sesi...')
-  const [logoutSubtext, setLogoutSubtext] = useState('Membersihkan kredensial & mengamankan akun admin...')
+  const [, setLogoutText] = useState('Mengakhiri Sesi...')
+  const [, setLogoutSubtext] = useState('Membersihkan kredensial & mengamankan akun admin...')
   const [profileOpen, setProfileOpen] = useState(false)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
   // Tilt 3D kartu (.arbora-card-hover) untuk semua halaman admin, satu listener terdelegasi

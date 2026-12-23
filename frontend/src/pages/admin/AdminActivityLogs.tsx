@@ -103,7 +103,7 @@ export default function AdminActivityLogs() {
   const isSuperAdmin = currentUser?.role === 'super_admin'
 
   // Fetch Logs (Default 50 per page, with search, action, subject, date filters)
-  const { data: logsResponse, isLoading } = useQuery({
+  const { data: logsResponse } = useQuery({
     queryKey: [
       'admin-activity-logs',
       page,

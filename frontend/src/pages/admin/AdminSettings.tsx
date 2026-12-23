@@ -39,7 +39,6 @@ export default function AdminSettings() {
   // Fetch Settings (Default & Overrides)
   const {
     data: settingsData,
-    isLoading: isSettingsLoading,
   } = useQuery({
     queryKey: ['admin-capacity-settings'],
     queryFn: async () => {

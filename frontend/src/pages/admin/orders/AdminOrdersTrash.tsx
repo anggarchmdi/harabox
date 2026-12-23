@@ -102,7 +102,7 @@ export default function AdminOrdersTrash() {
     setPage(1)
   }, [debouncedSearch])
 
-  const { data, isLoading, isFetching, refetch } = useQuery({
+  const { data, isFetching, refetch } = useQuery({
     queryKey: ['admin-orders-trash', page, debouncedSearch],
     queryFn: () =>
       ordersService.getTrashed({
