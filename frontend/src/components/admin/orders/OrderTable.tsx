@@ -165,7 +165,7 @@ export default function OrderTable({
               isDark ? 'divide-[#2A1816]' : 'divide-stone-100'
             }`}
           >
-            {orders.map((order) => {
+            {orders.map((order, rowIndex) => {
               const invoiceUrl = getWhatsAppInvoiceUrl(order)
               const cleanPhone = order.customers_phone.replace(/[^0-9]/g, '')
               const waChatUrl = `https://wa.me/${cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone}`
@@ -177,7 +177,7 @@ export default function OrderTable({
               return (
                 <tr
                   key={order.id}
-                  className={`group transition-colors ${
+                  style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in group transition-colors ${
                     isDark
                       ? 'hover:bg-[#201514]'
                       : 'hover:bg-[#FAF8F5]/90'
@@ -496,7 +496,7 @@ export default function OrderTable({
           isDark ? 'bg-[#18100F]' : 'bg-[#FAF8F5]'
         }`}
       >
-        {orders.map((order) => {
+        {orders.map((order, rowIndex) => {
           const invoiceUrl = getWhatsAppInvoiceUrl(order)
           const cleanPhone = order.customers_phone.replace(/[^0-9]/g, '')
           const waChatUrl = `https://wa.me/${cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone}`
@@ -504,7 +504,7 @@ export default function OrderTable({
           return (
             <div
               key={order.id}
-              className={`rounded-2xl border p-4 shadow-xs space-y-3 transition-all ${
+              style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in rounded-2xl border p-4 shadow-xs space-y-3 transition-all ${
                 isDark
                   ? 'border-[#382321] bg-[#1C1312]'
                   : 'border-stone-200/90 bg-white'

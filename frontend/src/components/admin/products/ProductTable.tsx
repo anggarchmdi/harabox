@@ -80,13 +80,13 @@ export default function ProductTable({
           </thead>
 
           <tbody className={`divide-y text-xs ${isDark ? 'divide-[#60241E]/50' : 'divide-stone-100'}`}>
-            {products.map((product) => {
+            {products.map((product, rowIndex) => {
               const imageUrl = getImageUrl(product.image)
 
               return (
                 <tr
                   key={product.id}
-                  className={`transition ${isDark ? 'hover:bg-[#2D120F]/60' : 'hover:bg-stone-50/70'}`}
+                  style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in transition ${isDark ? 'hover:bg-[#2D120F]/60' : 'hover:bg-stone-50/70'}`}
                 >
                   {/* Produk */}
                   <td className="px-5 py-4">
