@@ -15,6 +15,7 @@ import { addonService } from '../../../services/adddon.service'
 import type { AddonGroup, Addon } from '../../../types/addon'
 import PageLoader from '../../../components/ui/PageLoader'
 import { useThemeStore } from '../../../stores/theme.store'
+import TypingText from '../../../components/ui/TypingText'
 
 export default function AdminAddons() {
   const isDark = useThemeStore((state) => state.theme === 'dark')
@@ -218,11 +219,11 @@ export default function AdminAddons() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className={`text-2xl font-black tracking-tight flex items-center gap-2.5 ${
+          <h1 className={`arbora-reveal text-2xl font-black tracking-tight flex items-center gap-2.5 ${
             isDark ? 'text-white' : 'text-stone-900'
           }`}>
             <Layers className="text-emerald-500" size={26} />
-            Kelola Add-on & Kustomisasi Menu
+            <TypingText text="Kelola Add-on & Kustomisasi Menu" speedMs={24} />
           </h1>
           <p className={`text-xs mt-1 ${isDark ? 'text-amber-100/60' : 'text-stone-500'}`}>
             Atur opsi variasi (pilihan nasi, lauk pelengkap, atau tambahan) yang dapat diaktifkan pada menu katering.
@@ -232,7 +233,7 @@ export default function AdminAddons() {
         <button
           type="button"
           onClick={handleOpenCreateGroup}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
+          className="arbora-reveal [--r:200ms] inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-red-700 active:scale-95"
         >
           <Plus size={16} />
           Buat Grup Add-on Baru
@@ -240,7 +241,7 @@ export default function AdminAddons() {
       </div>
 
       {/* Info Alert */}
-      <div className={`rounded-2xl border p-4 text-xs flex items-start gap-3 ${
+      <div className={`animate-arbora-card stagger-2 rounded-2xl border p-4 text-xs flex items-start gap-3 ${
         isDark
           ? 'border-emerald-900/60 bg-emerald-950/40 text-emerald-200'
           : 'border-emerald-200/80 bg-emerald-50/60 text-emerald-900'
@@ -256,7 +257,7 @@ export default function AdminAddons() {
 
       {/* Loading */}
       {isLoading ? (
-        <div className="space-y-4">
+        <div className="animate-arbora-card stagger-3 space-y-4">
           {[1, 2, 3].map((i) => (
             <div key={i} className={`h-40 rounded-2xl animate-pulse ${
               isDark ? 'bg-[#2D120F]' : 'bg-stone-100'
@@ -264,7 +265,7 @@ export default function AdminAddons() {
           ))}
         </div>
       ) : groups.length === 0 ? (
-        <div className={`rounded-2xl border p-12 text-center ${
+        <div className={`animate-arbora-card stagger-3 rounded-2xl border p-12 text-center ${
           isDark
             ? 'border-[#60241E] bg-[#240E0C]'
             : 'border-dashed border-stone-200 bg-white'
@@ -285,7 +286,7 @@ export default function AdminAddons() {
         </div>
       ) : (
         /* Groups List */
-        <div className="space-y-6">
+        <div className="animate-arbora-card stagger-3 space-y-6">
           {groups.map((group) => (
             <div
               key={group.id}
