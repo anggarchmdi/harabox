@@ -39,6 +39,8 @@ import type { OrderStatus } from '../../types/orders'
 import type { Product } from '../../types/products'
 import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
+import AnimatedNumber from '../../components/ui/AnimatedNumber'
+import TypingText from '../../components/ui/TypingText'
 import { useThemeStore } from '../../stores/theme.store'
 import useDebounce from '../../hooks/useDebounce'
 import { getWhatsAppInvoiceUrl } from '../../utils/whatsappInvoice'
@@ -339,8 +341,8 @@ export default function AdminDashboard() {
               </p>
             </div>
 
-            <h1 className={`mt-1 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
-              Monitoring Operasional Katering
+            <h1 className={`animate-arbora-text mt-1 text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
+              <TypingText text="Monitoring Operasional Katering" speedMs={24} />
             </h1>
 
             <p className={`mt-1 text-xs sm:text-sm max-w-2xl ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>
@@ -388,7 +390,7 @@ export default function AdminDashboard() {
       ====================================================== */}
         {todayCapacity && (
           <div
-            className={`relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 ${isDark
+            className={`animate-arbora-card arbora-card-hover stagger-1 relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 ${isDark
               ? 'border-[#60241E]/90 bg-gradient-to-br from-[#240E0C] via-[#27100D] to-[#1C0B09]'
               : 'border-orange-200/80 bg-gradient-to-br from-orange-50/80 via-white to-amber-50/50'
               }`}
@@ -557,7 +559,7 @@ export default function AdminDashboard() {
         <div className="grid gap-3.5 sm:gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
           {/* Card 1: Revenue Period & Today */}
           <div
-            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${isDark
+            className={`animate-arbora-card arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
               ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-emerald-500/40'
               : 'border-stone-200/90 bg-white hover:border-emerald-300'
               }`}
@@ -574,13 +576,13 @@ export default function AdminDashboard() {
 
             <div className="mt-3 sm:mt-4">
               <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight font-mono ${isDark ? 'text-white' : 'text-stone-950'}`}>
-                {formatRupiah(summary?.revenue_this_month ?? 0)}
+                <AnimatedNumber value={summary?.revenue_this_month ?? 0} formatter={(v) => formatRupiah(Math.round(v))} />
               </h3>
 
               <div className={`mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
                 <span className={`font-medium ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>Hari ini:</span>
                 <span className={`font-bold font-mono ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                  {formatRupiah(summary?.revenue_today ?? 0)}
+                  <AnimatedNumber value={summary?.revenue_today ?? 0} formatter={(v) => formatRupiah(Math.round(v))} />
                 </span>
               </div>
             </div>
@@ -588,7 +590,7 @@ export default function AdminDashboard() {
 
           {/* Card 2: Orders Period & Today */}
           <div
-            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${isDark
+            className={`animate-arbora-card arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
               ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-sky-500/40'
               : 'border-stone-200/90 bg-white hover:border-sky-300'
               }`}
@@ -605,14 +607,14 @@ export default function AdminDashboard() {
 
             <div className="mt-3 sm:mt-4">
               <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
-                {summary?.orders_this_month ?? 0}{' '}
+                <AnimatedNumber value={summary?.orders_this_month ?? 0} />{' '}
                 <span className={`text-sm font-normal ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>Pesanan</span>
               </h3>
 
               <div className={`mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
                 <span className={`font-medium ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>Masuk hari ini:</span>
                 <span className={`font-bold ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
-                  {summary?.orders_today ?? 0} Pesanan
+                  <AnimatedNumber value={summary?.orders_today ?? 0} /> Pesanan
                 </span>
               </div>
             </div>
@@ -620,7 +622,7 @@ export default function AdminDashboard() {
 
           {/* Card 3: Antrean Dapur & Konfirmasi (Action Required) */}
           <div
-            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${isDark
+            className={`animate-arbora-card arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
               ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-amber-500/40'
               : 'border-stone-200/90 bg-white hover:border-amber-300'
               }`}
@@ -664,7 +666,7 @@ export default function AdminDashboard() {
 
           {/* Card 4: Active Products Monitoring */}
           <div
-            className={`group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md ${isDark
+            className={`animate-arbora-card arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
               ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-amber-400/40'
               : 'border-stone-200/90 bg-white hover:border-stone-300'
               }`}
@@ -708,7 +710,7 @@ export default function AdminDashboard() {
       ====================================================== */}
         <div className="grid gap-6 xl:grid-cols-3">
           {/* Left: 7 Days Revenue Trend */}
-          <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs xl:col-span-2 space-y-6 ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
+          <div className={`animate-arbora-card stagger-5 rounded-2xl border p-5 sm:p-6 shadow-2xs xl:col-span-2 space-y-6 ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
@@ -741,7 +743,7 @@ export default function AdminDashboard() {
             </div>
 
             {/* Bar Chart Visualization */}
-            <div className="pt-4 relative">
+            <div className="pt-4 relative animate-arbora-chart stagger-6">
               {/* Subtle horizontal reference gridlines */}
               <div className="pointer-events-none absolute inset-x-0 top-4 bottom-10 flex flex-col justify-between" aria-hidden="true">
                 {[0, 1, 2, 3].map((line) => (
@@ -824,7 +826,7 @@ export default function AdminDashboard() {
           </div>
 
           {/* Right: Order Status Distribution */}
-          <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs flex flex-col justify-between ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
+          <div className={`animate-arbora-card arbora-card-hover stagger-6 rounded-2xl border p-5 sm:p-6 shadow-2xs flex flex-col justify-between ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
             <div>
               <h2 className={`font-bold text-base sm:text-lg ${isDark ? 'text-white' : 'text-stone-900'}`}>
                 Distribusi Status Pesanan
@@ -945,7 +947,7 @@ export default function AdminDashboard() {
         {/* =====================================================
           PESANAN MASUK TERBARU (ACTION HUB & INVOICE WA)
       ====================================================== */}
-        <div className={`rounded-2xl border shadow-2xs overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
+        <div className={`animate-arbora-card stagger-6 rounded-2xl border shadow-2xs overflow-hidden ${isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'}`}>
           {/* Table Header & Search */}
           <div className={`border-b p-4 sm:p-6 ${isDark ? 'border-[#60241E]/60 bg-[#2D120F]/50' : 'border-stone-100 bg-stone-50/60'}`}>
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
