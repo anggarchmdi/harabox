@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import TraditionalLoader from './TraditionalLoader'
+import { holdPageMotion } from '../../utils/pageMotionGate'
 import { useThemeStore } from '../../stores/theme.store'
 import BatikParang from '../../assets/batik-parang-gold.webp'
 
@@ -92,6 +93,13 @@ export function PageLoader({
   useEffect(() => {
     setMounted(true)
   }, [])
+
+  // Tahan animasi masuk halaman selama loader menutupi layar (dilepas saat mulai memudar)
+  const isCovering = shouldRender && !isFadingOut
+  useEffect(() => {
+    if (!isCovering) return
+    return holdPageMotion()
+  }, [isCovering])
 
   useEffect(() => {
     // Saat entry dilewati, tampilkan hanya untuk loading baru (false -> true), bukan loading awal halaman

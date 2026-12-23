@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { usePageMotionStarted } from '../../utils/pageMotionGate'
 
 interface TypingTextProps {
   text: string
@@ -17,10 +18,12 @@ export default function TypingText({
 }: TypingTextProps) {
   const [displayed, setDisplayed] = useState('')
   const [isDone, setIsDone] = useState(false)
+  const ready = usePageMotionStarted()
 
   useEffect(() => {
     setDisplayed('')
     setIsDone(false)
+    if (!ready) return
     if (!text) {
       setIsDone(true)
       return
@@ -44,7 +47,7 @@ export default function TypingText({
       clearTimeout(startTimeout)
       if (intervalId) clearInterval(intervalId)
     }
-  }, [text, speedMs, delayMs])
+  }, [text, speedMs, delayMs, ready])
 
   return (
     <span className={className}>

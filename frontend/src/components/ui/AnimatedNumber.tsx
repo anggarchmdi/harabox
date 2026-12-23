@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { usePageMotionReady } from '../../utils/pageMotionGate'
 
 interface AnimatedNumberProps {
   value: number
@@ -26,11 +27,14 @@ export default function AnimatedNumber({
   // Nilai yang sedang tampil, agar animasi lanjut mulus walau terinterupsi
   const currentRef = useRef(0)
   const hasAnimatedRef = useRef(false)
+  const ready = usePageMotionReady()
 
   useEffect(() => {
     const startValue = currentRef.current
     const endValue = Number.isFinite(value) ? value : 0
     if (startValue === endValue) return
+    // Hitungan pertama menunggu loader halaman selesai
+    if (!hasAnimatedRef.current && !ready) return
 
     const isFirstRun = !hasAnimatedRef.current
     if (!isFirstRun && flashOnChange) {
@@ -56,7 +60,7 @@ export default function AnimatedNumber({
     rafId = requestAnimationFrame(tick)
     return () => cancelAnimationFrame(rafId)
   // eslint-disable-next-line react-hooks/exhaustive-deps -- delay hanya berlaku untuk hitungan pertama
-  }, [value, duration, flashOnChange])
+  }, [value, duration, flashOnChange, ready])
 
   return (
     <span
