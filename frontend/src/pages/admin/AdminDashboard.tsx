@@ -43,6 +43,7 @@ import AnimatedNumber from '../../components/ui/AnimatedNumber'
 import TypingText from '../../components/ui/TypingText'
 import { useThemeStore } from '../../stores/theme.store'
 import useDebounce from '../../hooks/useDebounce'
+import useCardPointerFx from '../../hooks/useCardPointerFx'
 import { getWhatsAppInvoiceUrl } from '../../utils/whatsappInvoice'
 
 // Aset lokal untuk smart fallback produk
@@ -121,6 +122,8 @@ export function generateDashboardWhatsAppInvoice(order: DashboardRecentOrder): s
 
 export default function AdminDashboard() {
   const isDark = useThemeStore((state) => state.theme === 'dark')
+  const [dashboardEl, setDashboardEl] = useState<HTMLDivElement | null>(null)
+  useCardPointerFx(dashboardEl)
   const queryClient = useQueryClient()
 
   // Recent order state & filters
@@ -328,13 +331,13 @@ export default function AdminDashboard() {
         paused={Boolean(selectedOrder)}
         isDark={isDark}
       />
-      <div className={`mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8 pb-24 ${isDark ? 'text-stone-100' : 'text-stone-900'}`}>
+      <div ref={setDashboardEl} className={`mx-auto max-w-7xl space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8 pb-24 ${isDark ? 'text-stone-100' : 'text-stone-900'}`}>
         {/* =====================================================
           HEADER & REAL-TIME CONTROLS
       ====================================================== */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
-            <div className="flex items-center gap-2">
+            <div className="arbora-reveal flex items-center gap-2">
               <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
               <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
                 Live Monitoring System
@@ -345,12 +348,12 @@ export default function AdminDashboard() {
               <TypingText text="Monitoring Operasional Katering" speedMs={24} />
             </h1>
 
-            <p className={`mt-1 text-xs sm:text-sm max-w-2xl ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>
+            <p className={`arbora-reveal [--r:180ms] mt-1 text-xs sm:text-sm max-w-2xl ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>
               Pantau arus pesanan masuk, antrean dapur, pengiriman invoice WhatsApp, serta katalog menu aktif dalam satu kendali.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+          <div className="arbora-reveal [--r:260ms] flex flex-wrap items-center gap-2 sm:gap-2.5">
             <button
               type="button"
               onClick={() => refetch()}
@@ -398,7 +401,7 @@ export default function AdminDashboard() {
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-orange-500 via-amber-500 to-emerald-500 opacity-85" />
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div className="flex items-start sm:items-center gap-3.5">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-md shadow-orange-950/30">
+                <div className="arbora-icon-pop flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-md shadow-orange-950/30">
                   <UtensilsCrossed size={20} />
                 </div>
                 <div>
@@ -439,7 +442,7 @@ export default function AdminDashboard() {
                   </div>
                   <div className={`relative w-full h-3 rounded-full overflow-hidden p-[1.5px] ${isDark ? 'bg-[#180A08] ring-1 ring-[#3D1B17]' : 'bg-stone-100 ring-1 ring-stone-200/80'}`}>
                     <div
-                      className={`relative h-full rounded-full transition-all duration-500 ${todayCapacity.is_full
+                      className={`arbora-fill-x relative h-full rounded-full transition-all duration-500 ${todayCapacity.is_full
                         ? 'bg-gradient-to-r from-red-600 to-rose-400'
                         : todayCapacity.percentage_booked >= 80
                           ? 'bg-gradient-to-r from-amber-500 to-yellow-400'
@@ -559,30 +562,30 @@ export default function AdminDashboard() {
         <div className="grid gap-3.5 sm:gap-5 grid-cols-1 sm:grid-cols-2 xl:grid-cols-4">
           {/* Card 1: Revenue Period & Today */}
           <div
-            className={`animate-arbora-card arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
+            className={`animate-arbora-card arbora-sheen arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
               ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-emerald-500/40'
               : 'border-stone-200/90 bg-white hover:border-emerald-300'
               }`}
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 opacity-85" />
             <div className="flex items-center justify-between gap-2">
-              <span className={`text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
+              <span className={`arbora-reveal [--r:120ms] text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
                 {isFullYearSelected ? `Pendapatan ${selectedYear}` : isCurrentMonthSelected ? 'Pendapatan Bulan Ini' : `Pendapatan ${periodLabel}`}
               </span>
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-emerald-950/70 text-emerald-400 ring-1 ring-emerald-500/20' : 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70'}`}>
+              <div className={`arbora-icon-pop flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-emerald-950/70 text-emerald-400 ring-1 ring-emerald-500/20' : 'bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/70'}`}>
                 <TrendingUp size={18} />
               </div>
             </div>
 
             <div className="mt-3 sm:mt-4">
-              <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight font-mono ${isDark ? 'text-white' : 'text-stone-950'}`}>
-                <AnimatedNumber value={summary?.revenue_this_month ?? 0} formatter={(v) => formatRupiah(Math.round(v))} />
+              <h3 className={`arbora-reveal [--r:180ms] text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight font-mono ${isDark ? 'text-white' : 'text-stone-950'}`}>
+                <AnimatedNumber delay={260} value={summary?.revenue_this_month ?? 0} formatter={(v) => formatRupiah(Math.round(v))} />
               </h3>
 
-              <div className={`mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
+              <div className={`arbora-reveal [--r:320ms] mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
                 <span className={`font-medium ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>Hari ini:</span>
                 <span className={`font-bold font-mono ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                  <AnimatedNumber value={summary?.revenue_today ?? 0} formatter={(v) => formatRupiah(Math.round(v))} />
+                  <AnimatedNumber delay={400} value={summary?.revenue_today ?? 0} formatter={(v) => formatRupiah(Math.round(v))} />
                 </span>
               </div>
             </div>
@@ -590,31 +593,31 @@ export default function AdminDashboard() {
 
           {/* Card 2: Orders Period & Today */}
           <div
-            className={`animate-arbora-card arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
+            className={`animate-arbora-card arbora-sheen arbora-card-hover stagger-2 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
               ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-sky-500/40'
               : 'border-stone-200/90 bg-white hover:border-sky-300'
               }`}
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-sky-500 via-blue-500 to-indigo-500 opacity-85" />
             <div className="flex items-center justify-between gap-2">
-              <span className={`text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
+              <span className={`arbora-reveal [--r:120ms] text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
                 Volume Pesanan
               </span>
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-blue-950/70 text-blue-400 ring-1 ring-blue-500/20' : 'bg-blue-50 text-blue-600 ring-1 ring-blue-200/70'}`}>
+              <div className={`arbora-icon-pop flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-blue-950/70 text-blue-400 ring-1 ring-blue-500/20' : 'bg-blue-50 text-blue-600 ring-1 ring-blue-200/70'}`}>
                 <ShoppingCart size={18} />
               </div>
             </div>
 
             <div className="mt-3 sm:mt-4">
-              <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
-                <AnimatedNumber value={summary?.orders_this_month ?? 0} />{' '}
+              <h3 className={`arbora-reveal [--r:180ms] text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
+                <AnimatedNumber delay={340} value={summary?.orders_this_month ?? 0} />{' '}
                 <span className={`text-sm font-normal ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>Pesanan</span>
               </h3>
 
-              <div className={`mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
+              <div className={`arbora-reveal [--r:320ms] mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
                 <span className={`font-medium ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>Masuk hari ini:</span>
                 <span className={`font-bold ${isDark ? 'text-blue-400' : 'text-blue-700'}`}>
-                  <AnimatedNumber value={summary?.orders_today ?? 0} /> Pesanan
+                  <AnimatedNumber delay={480} value={summary?.orders_today ?? 0} /> Pesanan
                 </span>
               </div>
             </div>
@@ -622,23 +625,23 @@ export default function AdminDashboard() {
 
           {/* Card 3: Antrean Dapur & Konfirmasi (Action Required) */}
           <div
-            className={`animate-arbora-card arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
+            className={`animate-arbora-card arbora-sheen arbora-card-hover stagger-3 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
               ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-amber-500/40'
               : 'border-stone-200/90 bg-white hover:border-amber-300'
               }`}
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-amber-500 via-orange-500 to-red-500 opacity-85" />
             <div className="flex items-center justify-between gap-2">
-              <span className={`text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
+              <span className={`arbora-reveal [--r:120ms] text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
                 Antrean & Konfirmasi
               </span>
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-amber-950/70 text-amber-400 ring-1 ring-amber-500/20' : 'bg-amber-50 text-amber-600 ring-1 ring-amber-200/70'}`}>
+              <div className={`arbora-icon-pop flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-amber-950/70 text-amber-400 ring-1 ring-amber-500/20' : 'bg-amber-50 text-amber-600 ring-1 ring-amber-200/70'}`}>
                 <Clock size={18} />
               </div>
             </div>
 
             <div className="mt-3 sm:mt-4">
-              <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight flex items-center flex-wrap gap-2 ${isDark ? 'text-white' : 'text-stone-950'}`}>
+              <h3 className={`arbora-reveal [--r:180ms] text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight flex items-center flex-wrap gap-2 ${isDark ? 'text-white' : 'text-stone-950'}`}>
                 {queueTotal}
                 <span className={`text-sm font-normal ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>Pesanan</span>
                 {summary?.pending_orders ? (
@@ -651,7 +654,7 @@ export default function AdminDashboard() {
                 ) : null}
               </h3>
 
-              <div className={`mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
+              <div className={`arbora-reveal [--r:320ms] mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
                 <span className={`flex items-center gap-1 font-medium ${isDark ? 'text-amber-100/80' : 'text-stone-600'}`}>
                   <Clock size={12} className="text-amber-500" />
                   <span>{summary?.pending_orders ?? 0} Menunggu</span>
@@ -666,30 +669,30 @@ export default function AdminDashboard() {
 
           {/* Card 4: Active Products Monitoring */}
           <div
-            className={`animate-arbora-card arbora-card-hover stagger-1 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
+            className={`animate-arbora-card arbora-sheen arbora-card-hover stagger-4 group relative overflow-hidden rounded-2xl border p-5 sm:p-6 shadow-2xs transition-all duration-300 hover:shadow-md ${isDark
               ? 'border-[#60241E]/80 bg-gradient-to-br from-[#240E0C] to-[#1C0B09] hover:border-amber-400/40'
               : 'border-stone-200/90 bg-white hover:border-stone-300'
               }`}
           >
             <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#9E1B16] via-[#D93832] to-[#F59E0B] opacity-85" />
             <div className="flex items-center justify-between gap-2">
-              <span className={`text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
+              <span className={`arbora-reveal [--r:120ms] text-[11px] font-bold tracking-wider uppercase truncate ${isDark ? 'text-amber-100/65' : 'text-stone-400'}`}>
                 Menu Siap Saji
               </span>
-              <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-[#381612] text-amber-200 ring-1 ring-amber-500/20' : 'bg-stone-100 text-stone-900 ring-1 ring-stone-200'}`}>
+              <div className={`arbora-icon-pop flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-300 group-hover:scale-110 ${isDark ? 'bg-[#381612] text-amber-200 ring-1 ring-amber-500/20' : 'bg-stone-100 text-stone-900 ring-1 ring-stone-200'}`}>
                 <Boxes size={18} />
               </div>
             </div>
 
             <div className="mt-3 sm:mt-4">
-              <h3 className={`text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
+              <h3 className={`arbora-reveal [--r:180ms] text-xl sm:text-2xl 2xl:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
                 {summary?.active_products ?? 0}{' '}
                 <span className={`text-sm font-normal ${isDark ? 'text-amber-100/60' : 'text-stone-400'}`}>
                   / {summary?.total_products ?? 0} Menu
                 </span>
               </h3>
 
-              <div className={`mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
+              <div className={`arbora-reveal [--r:320ms] mt-3 flex items-center justify-between text-xs pt-3 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'}`}>
                 <span className={`font-semibold flex items-center gap-1.5 ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                   Aktif di Web
@@ -749,13 +752,14 @@ export default function AdminDashboard() {
                 {[0, 1, 2, 3].map((line) => (
                   <div
                     key={line}
-                    className={`w-full border-b border-dashed ${isDark ? 'border-[#3D1B17]' : 'border-stone-200/70'}`}
+                    style={{ ['--i' as string]: line }}
+                    className={`arbora-line-draw w-full border-b border-dashed ${isDark ? 'border-[#3D1B17]' : 'border-stone-200/70'}`}
                   />
                 ))}
               </div>
 
               <div
-                className={`relative z-10 grid items-end h-52 sm:h-56 border-b pb-3 ${isFullYearSelected
+                className={`arbora-chart-grid relative z-10 grid items-end h-52 sm:h-56 border-b pb-3 ${isFullYearSelected
                   ? 'grid-cols-12 gap-1 sm:gap-2.5'
                   : data.last_seven_days.length === 4
                     ? 'grid-cols-4 gap-3 sm:gap-8'
@@ -769,11 +773,11 @@ export default function AdminDashboard() {
                   const isPeak = hasRevenue && day.revenue === maxRevenue
 
                   return (
-                    <div key={day.date} className="group relative flex flex-col items-center h-full justify-end">
+                    <div key={day.date} style={{ ['--i' as string]: index }} className="arbora-bar-col group relative flex flex-col items-center h-full justify-end">
                       {/* Peak indicator */}
                       {isPeak && (
                         <span
-                          className={`mb-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${isDark
+                          className={`arbora-pop-in mb-1 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider ${isDark
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
                             : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             }`}
@@ -783,7 +787,7 @@ export default function AdminDashboard() {
                       )}
 
                       {/* Tooltip on hover */}
-                      <div className="absolute -top-14 z-30 hidden rounded-xl bg-stone-950/95 border border-white/10 px-3 py-1.5 text-center text-white shadow-xl group-hover:block transition-all pointer-events-none whitespace-nowrap">
+                      <div className="arbora-tooltip absolute -top-14 z-30 rounded-xl bg-stone-950/95 border border-white/10 px-3 py-1.5 text-center text-white shadow-xl backdrop-blur-sm pointer-events-none whitespace-nowrap">
                         <p className="text-[10px] font-medium text-stone-400">{day.date}</p>
                         <p className={`text-xs font-bold font-mono ${isPeak ? 'text-emerald-300' : 'text-amber-300'}`}>{formatRupiah(day.revenue)}</p>
                         <p className="text-[10px] text-emerald-400 font-medium">{day.orders} Pesanan</p>
@@ -792,7 +796,7 @@ export default function AdminDashboard() {
                       {/* Bar */}
                       <div
                         style={{ height: `${heightPercentage}%` }}
-                        className={`w-full max-w-[44px] rounded-t-xl rounded-b-md transition-all duration-500 ease-out relative overflow-hidden group-hover:brightness-110 group-hover:scale-[1.03] ${isPeak
+                        className={`arbora-bar w-full max-w-[44px] rounded-t-xl rounded-b-md relative overflow-hidden ${isPeak
                           ? 'bg-gradient-to-t from-emerald-600 via-emerald-400 to-teal-300 shadow-[0_0_20px_rgba(16,185,129,0.35)]'
                           : hasRevenue
                             ? isDark
@@ -804,6 +808,7 @@ export default function AdminDashboard() {
                           }`}
                       >
                         <div className="absolute inset-x-0 top-0 h-1.5 bg-white/30" />
+                        {isPeak && <div className="arbora-bar-shine" aria-hidden="true" />}
                       </div>
 
                       {/* Day/Period label */}
@@ -856,7 +861,7 @@ export default function AdminDashboard() {
                 }
               `}</style>
                 {data.order_statuses && data.order_statuses.length > 0 ? (
-                  data.order_statuses.map((item) => {
+                  data.order_statuses.map((item, statusIndex) => {
                     const totalAll = data.order_statuses.reduce((sum, s) => sum + s.total, 0)
                     const percentage = totalAll > 0 ? Math.round((item.total / totalAll) * 100) : 0
 
@@ -910,8 +915,8 @@ export default function AdminDashboard() {
                             }`}
                         >
                           <div
-                            style={{ width: `${Math.max(percentage, item.total > 0 ? 4 : 0)}%` }}
-                            className={`relative h-full rounded-full ${statusStyles.bar} transition-all duration-700 ease-out overflow-hidden group-hover:brightness-110`}
+                            style={{ width: `${Math.max(percentage, item.total > 0 ? 4 : 0)}%`, ['--r' as string]: `${400 + statusIndex * 90}ms` }}
+                            className={`arbora-fill-x relative h-full rounded-full ${statusStyles.bar} transition-all duration-700 ease-out overflow-hidden group-hover:brightness-110`}
                           >
                             {/* Glossy liquid top highlight */}
                             <div className="absolute inset-x-1 top-[1px] h-[35%] rounded-full bg-white/35 pointer-events-none" />
@@ -1052,13 +1057,13 @@ export default function AdminDashboard() {
 
               <tbody className={`divide-y text-xs ${isDark ? 'divide-[#60241E]/50' : 'divide-stone-200/80'}`}>
                 {paginatedRecentOrders.length > 0 ? (
-                  paginatedRecentOrders.map((order) => {
+                  paginatedRecentOrders.map((order, rowIndex) => {
                     const invoiceUrl = generateDashboardWhatsAppInvoice(order)
                     const cleanPhone = order.customers_phone.replace(/[^0-9]/g, '')
                     const waChatUrl = `https://wa.me/${cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone}`
 
                     return (
-                      <tr key={order.id} className={`transition ${isDark ? 'hover:bg-[#2D120F]/60' : 'hover:bg-[#FAF7F2]/90'}`}>
+                      <tr key={order.id} style={{ ['--i' as string]: rowIndex }} className={`arbora-row-in transition ${isDark ? 'hover:bg-[#2D120F]/60' : 'hover:bg-[#FAF7F2]/90'}`}>
                         {/* Order Code */}
                         <td className="whitespace-nowrap px-5 py-4 align-top">
                           <p className={`font-bold font-mono ${isDark ? 'text-white' : 'text-stone-950'}`}>
@@ -1206,7 +1211,7 @@ export default function AdminDashboard() {
           {/* Mobile Responsive Order Cards (< md) */}
           <div className={`block md:hidden divide-y p-4 space-y-4 ${isDark ? 'divide-[#60241E]/50' : 'divide-stone-100'}`}>
             {paginatedRecentOrders.length > 0 ? (
-              paginatedRecentOrders.map((order) => {
+              paginatedRecentOrders.map((order, rowIndex) => {
                 const invoiceUrl = generateDashboardWhatsAppInvoice(order)
                 const cleanPhone = order.customers_phone.replace(/[^0-9]/g, '')
                 const waChatUrl = `https://wa.me/${cleanPhone.startsWith('0') ? '62' + cleanPhone.slice(1) : cleanPhone}`
@@ -1214,7 +1219,8 @@ export default function AdminDashboard() {
                 return (
                   <div
                     key={order.id}
-                    className={`rounded-xl border p-4 shadow-2xs space-y-3 ${isDark ? 'border-[#60241E] bg-[#1C0B09]' : 'border-stone-200 bg-white'
+                    style={{ ['--i' as string]: rowIndex }}
+                    className={`arbora-row-in rounded-xl border p-4 shadow-2xs space-y-3 ${isDark ? 'border-[#60241E] bg-[#1C0B09]' : 'border-stone-200 bg-white'
                       }`}
                   >
                     <div className="flex items-start justify-between gap-2">
