@@ -144,6 +144,21 @@ export default function AdminLayout() {
   // Sidebar desktop dibuat selalu ringkas (collapsed)
   const isCollapsed = true
 
+  // Tooltip sidebar dirender fixed agar tidak terpotong overflow sidebar
+  const [sidebarTip, setSidebarTip] = useState<{ label: string; badge?: string; top: number; left: number } | null>(null)
+  const tipHandlers = (label: string, badge?: string) => ({
+    onMouseEnter: (e: React.MouseEvent<HTMLElement>) => {
+      const r = e.currentTarget.getBoundingClientRect()
+      setSidebarTip({ label, badge, top: r.top + r.height / 2, left: r.right + 14 })
+    },
+    onMouseLeave: () => setSidebarTip(null),
+    onFocus: (e: React.FocusEvent<HTMLElement>) => {
+      const r = e.currentTarget.getBoundingClientRect()
+      setSidebarTip({ label, badge, top: r.top + r.height / 2, left: r.right + 14 })
+    },
+    onBlur: () => setSidebarTip(null),
+  })
+
   const visibleMenus = useMemo(
     () => mainMenus.filter((menu) => !menu.superAdminOnly || user?.role === 'super_admin'),
     [user?.role]
@@ -340,6 +355,19 @@ export default function AdminLayout() {
 {/* =====================================================
           DESKTOP SIDEBAR (EXPAND / COLLAPSE) - FLOATING & CURVED
       ====================================================== */}
+      {sidebarTip && (
+        <div
+          role="tooltip"
+          className="pointer-events-none fixed z-[60] hidden -translate-y-1/2 items-center gap-2 whitespace-nowrap rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-white shadow-xl animate-in fade-in slide-in-from-left-1 duration-150 lg:flex"
+          style={{ top: sidebarTip.top, left: sidebarTip.left }}
+        >
+          <span className="absolute -left-1 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rotate-45 rounded-[2px] bg-stone-900" />
+          <span className="relative">{sidebarTip.label}</span>
+          {sidebarTip.badge && (
+            <span className="relative rounded-full bg-red-600 px-1.5 text-[10px] font-bold">{sidebarTip.badge}</span>
+          )}
+        </div>
+      )}
       <aside
         className={`fixed top-24 bottom-4 left-4 hidden flex-col border z-30 lg:flex transition-all duration-300 ease-in-out backdrop-blur-xl ${isDark
           ? 'border-[#60241E]/80 bg-[#240E0C]/95 shadow-[0_12px_40px_rgba(0,0,0,0.65)]'
@@ -389,6 +417,10 @@ export default function AdminLayout() {
                         navItemRefs.current[idx] = el
                       }}
                       className="relative group z-10"
+                      {...tipHandlers(
+                        menu.label,
+                        isPendingBadge ? `${pendingOrdersCount} baru` : isActiveProductBadge ? `${activeProductsCount}` : undefined,
+                      )}
                     >
                       <NavLink
                         to={menu.to}
@@ -459,22 +491,6 @@ export default function AdminLayout() {
                         )}
                       </NavLink>
 
-                      {/* Floating Tooltip saat Collapsed */}
-                      {isCollapsed && (
-                        <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 hidden group-hover:flex items-center gap-2 rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-white shadow-xl z-50 whitespace-nowrap">
-                          <span>{menu.label}</span>
-                          {isPendingBadge && (
-                            <span className="rounded-full bg-red-600 px-1.5 py-0.2 text-[10px] font-bold text-white">
-                              {pendingOrdersCount} baru
-                            </span>
-                          )}
-                          {isActiveProductBadge && !isPendingBadge && (
-                            <span className="rounded-full bg-stone-800 px-1.5 py-0.2 text-[10px] font-medium text-stone-300">
-                              {activeProductsCount}
-                            </span>
-                          )}
-                        </div>
-                      )}
                     </div>
                   )
                 })}
@@ -492,7 +508,7 @@ export default function AdminLayout() {
               </p>
             )}
             <div className="space-y-1">
-              <div className="relative group">
+              <div className="relative group" {...tipHandlers('Buka Menu Publik')}>
                 <Link
                   to="/menu"
                   target="_blank"
@@ -520,15 +536,9 @@ export default function AdminLayout() {
                   )}
                 </Link>
 
-                {isCollapsed && (
-                  <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 hidden group-hover:flex items-center gap-1.5 rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-white shadow-xl z-50 whitespace-nowrap">
-                    <span>Buka Menu Publik</span>
-                    <ExternalLink size={12} className="text-stone-400" />
-                  </div>
-                )}
               </div>
 
-              <div className="relative group">
+              <div className="relative group" {...tipHandlers('Panduan Cara Pesan')}>
                 <Link
                   to="/cara-pesan"
                   target="_blank"
@@ -556,12 +566,6 @@ export default function AdminLayout() {
                   )}
                 </Link>
 
-                {isCollapsed && (
-                  <div className="pointer-events-none absolute left-full top-1/2 -translate-y-1/2 ml-3 hidden group-hover:flex items-center gap-1.5 rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-white shadow-xl z-50 whitespace-nowrap">
-                    <span>Panduan Cara Pesan</span>
-                    <ExternalLink size={12} className="text-stone-400" />
-                  </div>
-                )}
               </div>
             </div>
           </div>
