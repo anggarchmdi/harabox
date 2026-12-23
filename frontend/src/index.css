@@ -820,6 +820,23 @@ html.admin-theme-transitioning::view-transition-new(root) {
 .arbora-num-up { animation: arbora-num-up 1.2s ease-out; }
 .arbora-num-down { animation: arbora-num-down 1.2s ease-out; }
 
+/* ---------- Gerbang loader: jeda animasi masuk selama PageLoader tampil ---------- */
+html.page-loading :is(
+  .animate-arbora-card,
+  .animate-arbora-text,
+  .animate-arbora-chart,
+  .arbora-reveal,
+  .arbora-icon-pop,
+  .arbora-fill-x,
+  .arbora-line-draw,
+  .arbora-row-in,
+  .arbora-bar,
+  .arbora-pop-in
+),
+html.page-loading .arbora-sheen::before {
+  animation-play-state: paused;
+}
+
 /* ---------- Aksesibilitas: hormati reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {
   .animate-arbora-card,
