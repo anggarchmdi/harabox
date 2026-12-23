@@ -4,6 +4,7 @@ import { useThemeStore } from './stores/theme.store'
 import AppRoutes from './routes'
 import ScrollToTop from './components/ui/ScrollToTop'
 import ThemeSwitchLoader from './components/ui/ThemeSwitchLoader'
+import BottomNav from './components/ui/BottomNav'
 
 export default function App() {
   const hydrate = useAuthStore((state) => state.hydrate)
@@ -30,6 +31,8 @@ export default function App() {
       <ScrollToTop />
       <ThemeSwitchLoader />
       <AppRoutes />
+      {/* Dipasang di luar layout agar tidak di-mount ulang saat pindah halaman */}
+      <BottomNav />
     </>
   )
 }
