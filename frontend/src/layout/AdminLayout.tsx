@@ -261,6 +261,7 @@ export default function AdminLayout() {
         text={logoutText}
         subtext={logoutSubtext}
         minDuration={1800}
+        showOnce={false}
         theme={isDark ? 'dark' : 'light'}
       />
       {/* =====================================================

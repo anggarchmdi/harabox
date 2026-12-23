@@ -1,12 +1,14 @@
-import { Outlet } from 'react-router-dom'
+import { Outlet, useLocation } from 'react-router-dom'
 import Navbar from '../components/ui/Navbar'
 import Footer from '../components/ui/Footer'
 import ButtonCTA from '../components/ui/ButtonCTA'
+import { BottomNavSpacer } from '../components/ui/BottomNav'
 import { useThemeStore } from '../stores/theme.store'
 
 export default function MainLayout() {
   const theme = useThemeStore((state) => state.theme)
   const isDark = theme === 'dark'
+  const { pathname } = useLocation()
 
   return (
     <div
@@ -17,12 +19,13 @@ export default function MainLayout() {
       }`}
     >
       <Navbar />
-      <main className="w-full max-w-full overflow-x-clip">
+      <main key={pathname} className="w-full max-w-full overflow-x-clip animate-page-enter">
         <Outlet />
       </main>
 
       <Footer />
       <ButtonCTA />
+      <BottomNavSpacer />
     </div>
   )
 }
