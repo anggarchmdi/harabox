@@ -29,6 +29,8 @@ import { useAuthStore } from '../../../stores/auth.store'
 import { useThemeStore } from '../../../stores/theme.store'
 import useDebounce from '../../../hooks/useDebounce'
 import { showDynamicIslandToast } from '../../../components/ui/AppToaster'
+import TypingText from '../../../components/ui/TypingText'
+import AnimatedNumber from '../../../components/ui/AnimatedNumber'
 
 export default function AdminUsers() {
   const navigate = useNavigate()
@@ -242,9 +244,9 @@ export default function AdminUsers() {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="arbora-reveal flex items-center gap-2">
             <h1 className={`text-xl sm:text-2xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>
-              Manajemen Akun Admin
+              <TypingText text="Manajemen Akun Admin" speedMs={24} />
             </h1>
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-bold text-amber-500 border border-amber-500/25">
               <ShieldCheck size={13} />
@@ -259,7 +261,7 @@ export default function AdminUsers() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-stone-950 shadow-md hover:from-amber-400 hover:to-amber-500 transition active:scale-95 cursor-pointer"
+          className="arbora-reveal [--r:200ms] inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 px-4 py-2.5 text-xs sm:text-sm font-bold text-stone-950 shadow-md hover:from-amber-400 hover:to-amber-500 transition active:scale-95 cursor-pointer"
         >
           <Plus size={16} />
           <span>Tambah Admin Baru</span>
@@ -269,7 +271,7 @@ export default function AdminUsers() {
       {/* Metric Cards */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
         <div
-          className={`rounded-2xl border p-4 transition ${
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-1 relative overflow-hidden rounded-2xl border p-4 transition ${
             isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200 shadow-2xs'
           }`}
         >
@@ -278,13 +280,13 @@ export default function AdminUsers() {
             <Users size={16} className="text-amber-500" />
           </div>
           <p className={`mt-2 text-2xl font-bold ${isDark ? 'text-white' : 'text-stone-900'}`}>
-            {totalUsers}
+            <AnimatedNumber delay={260} value={totalUsers} />
           </p>
           <p className="mt-1 text-[11px] text-stone-400">Terdaftar di sistem</p>
         </div>
 
         <div
-          className={`rounded-2xl border p-4 transition ${
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-2 relative overflow-hidden rounded-2xl border p-4 transition ${
             isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200 shadow-2xs'
           }`}
         >
@@ -293,13 +295,13 @@ export default function AdminUsers() {
             <ShieldCheck size={16} className="text-amber-400" />
           </div>
           <p className={`mt-2 text-2xl font-bold ${isDark ? 'text-white' : 'text-stone-900'}`}>
-            {totalSuperAdmins}
+            <AnimatedNumber delay={340} value={totalSuperAdmins} />
           </p>
           <p className="mt-1 text-[11px] text-stone-400">Tim IT & Manajemen</p>
         </div>
 
         <div
-          className={`rounded-2xl border p-4 transition ${
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-3 relative overflow-hidden rounded-2xl border p-4 transition ${
             isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200 shadow-2xs'
           }`}
         >
@@ -308,13 +310,13 @@ export default function AdminUsers() {
             <UserCheck size={16} className="text-amber-600" />
           </div>
           <p className={`mt-2 text-2xl font-bold ${isDark ? 'text-white' : 'text-stone-900'}`}>
-            {totalStaffAdmins}
+            <AnimatedNumber delay={420} value={totalStaffAdmins} />
           </p>
           <p className="mt-1 text-[11px] text-stone-400">Operasional Pesanan</p>
         </div>
 
         <div
-          className={`rounded-2xl border p-4 transition ${
+          className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-4 relative overflow-hidden rounded-2xl border p-4 transition ${
             isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200 shadow-2xs'
           }`}
         >
@@ -323,7 +325,7 @@ export default function AdminUsers() {
             <CheckCircle2 size={16} className="text-emerald-400" />
           </div>
           <p className={`mt-2 text-2xl font-bold text-emerald-400`}>
-            {totalActive}
+            <AnimatedNumber delay={500} value={totalActive} />
           </p>
           <p className="mt-1 text-[11px] text-stone-400">Dapat melakukan login</p>
         </div>
@@ -333,7 +335,7 @@ export default function AdminUsers() {
       {currentUser?.role === 'super_admin' && (
         <div
           onClick={() => navigate('/admin/activity-logs')}
-          className={`group relative overflow-hidden rounded-2xl border p-4 sm:p-5 transition-all duration-300 cursor-pointer shadow-2xs hover:shadow-md ${
+          className={`animate-arbora-card stagger-5 group relative overflow-hidden rounded-2xl border p-4 sm:p-5 transition-all duration-300 cursor-pointer shadow-2xs hover:shadow-md ${
             isDark
               ? 'bg-gradient-to-r from-[#220E0B] via-[#2A110D] to-[#1E0C0A] border-[#5E221C] hover:border-amber-500/50'
               : 'bg-gradient-to-r from-amber-50/70 via-rose-50/40 to-white border-amber-200/80 hover:border-amber-400'
@@ -384,7 +386,7 @@ export default function AdminUsers() {
 
       {/* Filter & Search Bar */}
       <div
-        className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
+        className={`animate-arbora-card stagger-5 flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
           isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200 shadow-2xs'
         }`}
       >
@@ -443,7 +445,7 @@ export default function AdminUsers() {
 
       {/* Users Table / List */}
       <div
-        className={`rounded-2xl border overflow-hidden ${
+        className={`animate-arbora-card stagger-6 rounded-2xl border overflow-hidden ${
           isDark ? 'bg-[#220E0B] border-[#5E221C]' : 'bg-white border-stone-200 shadow-2xs'
         }`}
       >
@@ -478,14 +480,14 @@ export default function AdminUsers() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-white/5">
-                {users.map((user) => {
+                {users.map((user, rowIndex) => {
                   const isCurrent = currentUser?.id === user.id
                   const isSuper = user.role === 'super_admin'
 
                   return (
                     <tr
                       key={user.id}
-                      className={`transition ${
+                      style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in transition ${
                         isDark ? 'hover:bg-white/[0.02]' : 'hover:bg-stone-50'
                       }`}
                     >
