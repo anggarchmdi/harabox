@@ -35,7 +35,6 @@ import { toggleAdminThemeWithTransition } from '../utils/themeTransition'
 import { useSEO } from '../hooks/useSEO'
 import { dashboardService } from '../services/dashboard.service'
 import LogoProfile from '../assets/PawonHara.webp'
-import PageLoader from '../components/ui/PageLoader'
 import {
   registerServiceWorker,
   showForegroundOrBackgroundNotification,
@@ -339,15 +338,7 @@ export default function AdminLayout() {
         }`}
     >
       {/* Animasi Loader Tradisional Kendil Saat Logout */}
-      <PageLoader
-        isLoading={isLoggingOut}
-        text={logoutText}
-        subtext={logoutSubtext}
-        minDuration={1800}
-        showOnce={false}
-        theme={isDark ? 'dark' : 'light'}
-      />
-      {/* =====================================================
+{/* =====================================================
           DESKTOP SIDEBAR (EXPAND / COLLAPSE) - FLOATING & CURVED
       ====================================================== */}
       <aside

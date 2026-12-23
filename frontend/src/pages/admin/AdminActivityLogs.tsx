@@ -29,7 +29,6 @@ import type { ActivityLog } from '../../types/activity-log'
 import { useAuthStore } from '../../stores/auth.store'
 import { useThemeStore } from '../../stores/theme.store'
 import useDebounce from '../../hooks/useDebounce'
-import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
 import TypingText from '../../components/ui/TypingText'
 import AnimatedNumber from '../../components/ui/AnimatedNumber'
@@ -272,14 +271,7 @@ export default function AdminActivityLogs() {
 
   return (
     <>
-      <PageLoader
-        isLoading={isLoading}
-        text="Memuat Log Aktivitas..."
-        subtext="Menyiapkan data audit jejak aksi admin"
-        minDuration={300}
-      />
-
-      <div className={`min-h-screen space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8 pb-24 ${
+<div className={`min-h-screen space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8 pb-24 ${
         isDark ? 'text-stone-100' : 'text-stone-900'
       }`}>
         {/* Navigation & Header */}

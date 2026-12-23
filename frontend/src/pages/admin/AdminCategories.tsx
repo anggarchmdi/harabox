@@ -17,7 +17,6 @@ import { AxiosError } from 'axios'
 
 import type { Category, CategoryForm } from '../../types/category'
 import { categoryService } from '../../services/category.services'
-import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
 import ConfirmDeleteModal from '../../components/admin/ConfirmDeleteModal'
 import { useThemeStore } from '../../stores/theme.store'
@@ -229,13 +228,7 @@ export default function AdminCategories() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 p-8">
-      <PageLoader
-        isLoading={isLoading}
-        text="Memuat Kategori Menu..."
-        subtext="Menyiapkan kelompok kategori paket katering"
-        minDuration={400}
-      />
-      {/* Page Header */}
+{/* Page Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className={`arbora-reveal text-xl sm:text-2xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>

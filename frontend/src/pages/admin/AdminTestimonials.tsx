@@ -15,7 +15,6 @@ import {
 import { toast } from 'sonner'
 import { testimonialService, type TestimonialFilters } from '../../services/testimonial.service'
 import type { Testimonial } from '../../types/testimonial'
-import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
 import { useThemeStore } from '../../stores/theme.store'
 import useDebounce from '../../hooks/useDebounce'
@@ -154,13 +153,7 @@ export default function AdminTestimonials() {
 
   return (
     <div className="space-y-6 p-8">
-      <PageLoader
-        isLoading={isLoading}
-        text="Memuat Testimoni Pelanggan..."
-        subtext="Menyiapkan ulasan dan rating kepuasan pelanggan"
-        minDuration={400}
-      />
-      {/* Header Halaman */}
+{/* Header Halaman */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="arbora-reveal flex items-center gap-2">

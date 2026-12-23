@@ -37,7 +37,6 @@ import { getImageUrl } from '../../utils/image'
 import type { DashboardRecentOrder } from '../../types/dashboard'
 import type { OrderStatus } from '../../types/orders'
 import type { Product } from '../../types/products'
-import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
 import AnimatedNumber from '../../components/ui/AnimatedNumber'
 import TypingText from '../../components/ui/TypingText'
@@ -302,13 +301,7 @@ export default function AdminDashboard() {
   if (!data) {
     return (
       <>
-        <PageLoader
-          isLoading={isLoading}
-          text="Menyiapkan Dashboard Monitoring..."
-          subtext="Memuat analitik penjualan, omset, dan antrean pesanan"
-          minDuration={400}
-        />
-        <DashboardSkeleton />
+<DashboardSkeleton />
       </>
     )
   }
@@ -317,13 +310,7 @@ export default function AdminDashboard() {
 
   return (
     <>
-      <PageLoader
-        isLoading={isLoading}
-        text="Menyiapkan Dashboard Monitoring..."
-        subtext="Memuat analitik penjualan, omset, dan antrean pesanan"
-        minDuration={400}
-      />
-      <AutoRefreshBar
+<AutoRefreshBar
         onRefresh={async () => {
           await refetch()
         }}

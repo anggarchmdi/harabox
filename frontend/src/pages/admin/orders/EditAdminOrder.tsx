@@ -42,7 +42,6 @@ import {
   type PaymentOption,
 } from '../../../utils/payment'
 import { TimeInput24 } from '../../../components/ui/TimeInput24'
-import PageLoader from '../../../components/ui/PageLoader'
 import OrderEditDiffModal, {
   type OrderDiffSummary,
   type FieldDiffItem,
@@ -790,14 +789,7 @@ export default function EditAdminOrder() {
 
   return (
     <>
-      <PageLoader
-        isLoading={orderLoading || productsLoading}
-        text="Memuat Rincian Pesanan..."
-        subtext={`Menyiapkan data pesanan #${order?.order_code || orderId}`}
-        minDuration={400}
-      />
-
-      {orderLoading || !order ? (
+{orderLoading || !order ? (
         <div
           className={`min-h-screen ${
             isDark ? 'bg-[#140D0C]' : 'bg-[#FAF8F5]'

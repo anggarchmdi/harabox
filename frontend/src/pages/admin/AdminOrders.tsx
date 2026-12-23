@@ -52,7 +52,6 @@ import {
   type PaymentOption,
 } from '../../utils/payment'
 import PaymentProofSection from '../../components/admin/orders/PaymentProofSection'
-import PageLoader from '../../components/ui/PageLoader'
 import Pagination from '../../components/ui/Pagination'
 import useDebounce from '../../hooks/useDebounce'
 import TypingText from '../../components/ui/TypingText'
@@ -456,13 +455,7 @@ export default function AdminOrders() {
 
   return (
     <>
-      <PageLoader
-        isLoading={isLoading}
-        text="Memuat Pesanan Katering..."
-        subtext="Sinkronisasi status dan rincian pesanan pelanggan"
-        minDuration={400}
-      />
-      <AutoRefreshBar
+<AutoRefreshBar
         onRefresh={async () => {
           await refetch()
         }}

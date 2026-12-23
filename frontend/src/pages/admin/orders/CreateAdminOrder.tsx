@@ -42,7 +42,6 @@ import {
   type PaymentOption,
 } from '../../../utils/payment'
 import { TimeInput24 } from '../../../components/ui/TimeInput24'
-import PageLoader from '../../../components/ui/PageLoader'
 import TypingText from '../../../components/ui/TypingText'
 
 function formatRupiah(value: string | number) {
@@ -417,13 +416,7 @@ export default function CreateAdminOrder() {
 
   return (
     <>
-      <PageLoader
-        isLoading={productsLoading}
-        text="Menyiapkan Kasir Offline..."
-        subtext="Memuat katalog katering & opsi pesanan"
-        minDuration={400}
-      />
-      <div
+<div
         className={`min-h-screen space-y-4 sm:space-y-6 p-3 sm:p-6 lg:p-8 pb-28 lg:pb-12 transition-colors duration-300 ${
           isDark ? 'bg-[#140D0C] text-stone-100' : 'bg-[#FAF8F5] text-stone-900'
         }`}

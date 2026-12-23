@@ -17,7 +17,6 @@ import {
 
 import { settingsService } from '../../services/settings.service'
 import type { CapacityOverride, CapacitySummary } from '../../types/capacity'
-import PageLoader from '../../components/ui/PageLoader'
 import { useThemeStore } from '../../stores/theme.store'
 import TypingText from '../../components/ui/TypingText'
 
@@ -162,13 +161,7 @@ export default function AdminSettings() {
 
   return (
     <>
-      <PageLoader
-        isLoading={isSettingsLoading || isOverviewLoading}
-        text="Memuat Pengaturan & Kapasitas Dapur..."
-        subtext="Sinkronisasi kuota produksi harian dan monitoring dapur"
-        minDuration={400}
-      />
-      <div className={`space-y-6 sm:space-y-8 pb-20 p-4 sm:p-6 lg:p-8 ${
+<div className={`space-y-6 sm:space-y-8 pb-20 p-4 sm:p-6 lg:p-8 ${
         isDark ? 'text-stone-100' : 'text-stone-900'
       }`}>
       {/* Header */}

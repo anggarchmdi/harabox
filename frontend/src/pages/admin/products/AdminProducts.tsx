@@ -16,7 +16,6 @@ import { productService } from '../../../services/products.service'
 import { categoryService } from '../../../services/category.services'
 import type { Product } from '../../../types/products'
 import ProductTable from '../../../components/admin/products/ProductTable'
-import PageLoader from '../../../components/ui/PageLoader'
 import Pagination from '../../../components/ui/Pagination'
 import ConfirmDeleteModal from '../../../components/admin/ConfirmDeleteModal'
 import { useThemeStore } from '../../../stores/theme.store'
@@ -219,13 +218,7 @@ export default function Products() {
 
   return (
     <>
-      <PageLoader
-        isLoading={isLoading}
-        text="Menyiapkan Katalog Produk..."
-        subtext="Memuat daftar menu nasi box, bento, dan krisbar"
-        minDuration={400}
-      />
-      <div className={`min-h-screen space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8 pb-24 ${
+<div className={`min-h-screen space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8 pb-24 ${
         isDark ? 'text-stone-100' : 'text-stone-900'
       }`}>
       {/* Header */}

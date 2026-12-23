@@ -17,7 +17,6 @@ import { ordersService } from '../../../services/orders.service'
 import type { Order } from '../../../types/orders'
 import { useThemeStore } from '../../../stores/theme.store'
 import useDebounce from '../../../hooks/useDebounce'
-import PageLoader from '../../../components/ui/PageLoader'
 import Pagination from '../../../components/ui/Pagination'
 import OrderStatusBadge from '../../../components/admin/orders/OrderStatusBadge'
 import PaymentStatusBadge from '../../../components/admin/orders/PaymentStatusBadge'
@@ -165,14 +164,7 @@ export default function AdminOrdersTrash() {
 
   return (
     <>
-      <PageLoader
-        isLoading={isLoading}
-        text="Memuat Sampah Pesanan..."
-        subtext="Mengambil daftar pesanan terhapus dalam 7 hari terakhir"
-        minDuration={300}
-      />
-
-      <div
+<div
         className={`min-h-screen space-y-5 sm:space-y-6 p-4 sm:p-6 lg:p-8 pb-24 transition-colors duration-300 ${
           isDark ? 'text-stone-100' : 'text-stone-900'
         }`}

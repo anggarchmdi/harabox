@@ -35,7 +35,6 @@ import {
 import { ordersService } from '../../../services/orders.service'
 import type { CalendarDayData, Order, CalendarItemBreakdown } from '../../../types/orders'
 import { useThemeStore } from '../../../stores/theme.store'
-import PageLoader from '../../../components/ui/PageLoader'
 import { getWhatsAppInvoiceUrl } from '../../../utils/whatsappInvoice'
 import TypingText from '../../../components/ui/TypingText'
 import AnimatedNumber from '../../../components/ui/AnimatedNumber'
@@ -176,14 +175,7 @@ export default function AdminOrdersCalendar() {
 
   return (
     <>
-      <PageLoader
-        isLoading={isLoading}
-        text="Menyiapkan Kalender Pesanan..."
-        subtext="Memuat jadwal pengiriman dan rekap menu per tanggal"
-        minDuration={350}
-      />
-
-      <div className={`min-h-screen space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8 pb-24 ${
+<div className={`min-h-screen space-y-6 sm:space-y-8 p-4 sm:p-6 lg:p-8 pb-24 ${
         isDark ? 'text-stone-100' : 'text-stone-900'
       }`}>
         {/* =====================================================

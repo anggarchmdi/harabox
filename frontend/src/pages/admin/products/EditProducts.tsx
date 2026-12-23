@@ -19,7 +19,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { productService } from '../../../services/products.service'
 import { categoryService } from '../../../services/category.services'
 import { getImageUrl } from '../../../utils/image'
-import { PageLoader } from '../../../components/ui/PageLoader'
 import { useThemeStore } from '../../../stores/theme.store'
 
 interface ProductForm {
@@ -479,13 +478,7 @@ export default function EditProduct() {
 
   return (
     <>
-      <PageLoader
-        isLoading={loading}
-        text="Memuat Data Produk..."
-        subtext="Menyiapkan formulir edit menu katering"
-        minDuration={400}
-      />
-      {loading ? (
+{loading ? (
         <div className="mx-auto max-w-5xl space-y-6">
           <div className="flex items-center gap-3">
             <div className={`h-10 w-10 animate-pulse rounded-xl ${isDark ? 'bg-[#2D120F]' : 'bg-stone-200'}`} />
