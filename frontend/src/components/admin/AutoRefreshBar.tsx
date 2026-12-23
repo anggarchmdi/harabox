@@ -61,7 +61,7 @@ export default function AutoRefreshBar({
 
   return (
     <div
-      className={`sticky top-16 sm:top-20 z-10 w-full h-[3px] overflow-hidden ${
+      className={`fixed top-16 sm:top-20 left-0 right-0 z-40 h-[3px] overflow-hidden ${
         isDark ? 'bg-[#2C1A18]' : 'bg-stone-200/80'
       }`}
       aria-hidden="true"

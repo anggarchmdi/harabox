@@ -131,21 +131,100 @@ export default function AdminLayout() {
   const [profileOpen, setProfileOpen] = useState(false)
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false)
 
-  // State untuk expand / collapse desktop sidebar dengan persistence localStorage
-  const [isCollapsed, setIsCollapsed] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      return localStorage.getItem('admin_sidebar_collapsed') === 'true'
-    }
-    return false
+  const navItemRefs = useRef<(HTMLDivElement | null)[]>([])
+  const prevActiveIndexRef = useRef<number | null>(null)
+  const [indicatorStyle, setIndicatorStyle] = useState<{ top: number; height: number; opacity: number }>({
+    top: 0,
+    height: 0,
+    opacity: 0,
   })
 
-  const toggleCollapse = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev
-      localStorage.setItem('admin_sidebar_collapsed', String(next))
-      return next
+  // Sidebar desktop dibuat selalu ringkas (collapsed)
+  const isCollapsed = true
+
+  const visibleMenus = useMemo(
+    () => mainMenus.filter((menu) => !menu.superAdminOnly || user?.role === 'super_admin'),
+    [user?.role]
+  )
+
+  const activeMenuIndex = useMemo(() => {
+    return visibleMenus.findIndex((menu) => {
+      const isEnd = menu.end ?? menu.to === '/admin'
+      if (isEnd) return location.pathname === menu.to
+      return location.pathname === menu.to || location.pathname.startsWith(menu.to + '/')
     })
-  }
+  }, [visibleMenus, location.pathname])
+
+  useEffect(() => {
+    if (activeMenuIndex < 0) {
+      setIndicatorStyle((prev) => ({ ...prev, opacity: 0 }))
+      prevActiveIndexRef.current = null
+      return
+    }
+
+    const timers: ReturnType<typeof setTimeout>[] = []
+    const nextEl = navItemRefs.current[activeMenuIndex]
+    if (!nextEl) return
+
+    const prevIndex = prevActiveIndexRef.current
+    prevActiveIndexRef.current = activeMenuIndex
+
+    if (prevIndex === null || prevIndex === activeMenuIndex || !navItemRefs.current[prevIndex]) {
+      setIndicatorStyle({
+        top: nextEl.offsetTop,
+        height: nextEl.offsetHeight,
+        opacity: 1,
+      })
+      return
+    }
+
+    const prevEl = navItemRefs.current[prevIndex]!
+    const minTop = Math.min(prevEl.offsetTop, nextEl.offsetTop)
+    const maxBottom = Math.max(prevEl.offsetTop + prevEl.offsetHeight, nextEl.offsetTop + nextEl.offsetHeight)
+
+    // Phase 1: Stretch to cover from previous menu to target menu
+    setIndicatorStyle({
+      top: minTop,
+      height: maxBottom - minTop,
+      opacity: 1,
+    })
+
+    // Phase 2: Sequentially release intermediate items
+    const stepDir = activeMenuIndex > prevIndex ? 1 : -1
+    const steps = Math.abs(activeMenuIndex - prevIndex)
+    const initialDelay = 85
+    const stepDelay = 45
+
+    for (let s = 1; s <= steps; s++) {
+      const currentStepIdx = prevIndex + s * stepDir
+      const t = setTimeout(() => {
+        const stepEl = navItemRefs.current[currentStepIdx]
+        if (!stepEl) return
+        if (stepDir > 0) {
+          const newTop = stepEl.offsetTop
+          const targetBottom = nextEl.offsetTop + nextEl.offsetHeight
+          setIndicatorStyle({
+            top: newTop,
+            height: Math.max(nextEl.offsetHeight, targetBottom - newTop),
+            opacity: 1,
+          })
+        } else {
+          const targetTop = nextEl.offsetTop
+          const newBottom = stepEl.offsetTop + stepEl.offsetHeight
+          setIndicatorStyle({
+            top: targetTop,
+            height: Math.max(nextEl.offsetHeight, newBottom - targetTop),
+            opacity: 1,
+          })
+        }
+      }, initialDelay + (s - 1) * stepDelay)
+      timers.push(t)
+    }
+
+    return () => {
+      timers.forEach(clearTimeout)
+    }
+  }, [activeMenuIndex, isCollapsed])
 
   // Polling data dashboard untuk monitoring badge di sidebar & navbar
   const { data: dashboardData } = useQuery({
@@ -268,103 +347,13 @@ export default function AdminLayout() {
           DESKTOP SIDEBAR (EXPAND / COLLAPSE) - FLOATING & CURVED
       ====================================================== */}
       <aside
-        className={`fixed top-3.5 bottom-3.5 left-3.5 hidden flex-col rounded-3xl border z-30 lg:flex transition-all duration-300 ease-in-out backdrop-blur-xl ${isDark
+        className={`fixed top-24 bottom-4 left-4 hidden flex-col border z-30 lg:flex transition-all duration-300 ease-in-out backdrop-blur-xl ${isDark
           ? 'border-[#60241E]/80 bg-[#240E0C]/95 shadow-[0_12px_40px_rgba(0,0,0,0.65)]'
           : 'border-stone-200/90 bg-white/95 shadow-[0_12px_36px_rgba(43,18,14,0.08)]'
-          } ${isCollapsed ? 'w-20' : 'w-64 2xl:w-72'}`}
+          } w-[72px] rounded-[36px] py-2`}
       >
-        {/* Floating Expand/Collapse Toggle Button */}
-        <button
-          type="button"
-          onClick={toggleCollapse}
-          aria-label={isCollapsed ? 'Perluas Sidebar' : 'Perkecil Sidebar'}
-          title={isCollapsed ? 'Perluas Sidebar' : 'Perkecil Sidebar'}
-          className={`absolute -right-3.5 top-80 hidden lg:flex h-7 w-7 items-center justify-center rounded-full border shadow-md transition-all z-40 focus:outline-none cursor-pointer ${isDark
-            ? 'bg-[#2D120F] border-[#60241E] text-stone-300 hover:text-white hover:bg-[#381612] focus:ring-2 focus:ring-[#F59E0B]/30'
-            : 'bg-white border-stone-200 text-stone-500 hover:text-stone-950 hover:bg-stone-50 focus:ring-2 focus:ring-red-500/20'
-            }`}
-        >
-          <ChevronLeft
-            size={14}
-            strokeWidth={2.5}
-            className={`transition-transform duration-300 ${isCollapsed ? 'rotate-180' : ''}`}
-          />
-        </button>
-
-        {/* Brand / Logo Header */}
-        <div
-          className={`flex h-20 items-center border-b transition-all duration-300 rounded-t-3xl ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'
-            } ${isCollapsed ? 'justify-center px-2' : 'justify-between px-6'}`}
-        >
-          {isCollapsed ? (
-            <Link
-              to="/admin"
-              className="group relative flex h-14 w-14 items-center justify-center transition hover:scale-105"
-              title="Pawon Hara Admin"
-            >
-              <img src={LogoProfile} alt="" />
-              {/* Tooltip */}
-              <div className="pointer-events-none absolute left-full ml-3 hidden group-hover:flex items-center rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white shadow-xl z-50 whitespace-nowrap">
-                Pawon Hara Admin
-              </div>
-            </Link>
-          ) : (
-            <>
-              <Link to="/admin" className="flex items-center gap-3">
-                <div className="flex h-14 w-14 items-center justify-center rounded-xl">
-                  <img src={LogoProfile} className='w-' alt="" />
-                </div>
-                <div className="flex flex-col">
-                  <span
-                    className={`font-dhaksinarga tracking-wide text-xl font-bold leading-none ${isDark ? 'text-white' : 'text-stone-900'
-                      }`}
-                  >
-                    Pawon Hara
-                  </span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500 mt-0.5">
-                    Admin Panel
-                  </span>
-                </div>
-              </Link>
-              <div className="flex items-center gap-1.5">
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* Live Status Pill */}
-        {isCollapsed ? (
-          <div
-            className={`py-3 border-b flex justify-center group relative cursor-help ${isDark ? 'bg-[#1C0B09]/40 border-[#60241E]/50' : 'bg-stone-50/60 border-stone-100'
-              }`}
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <div className="pointer-events-none absolute left-full ml-3 hidden group-hover:flex items-center rounded-xl bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white shadow-xl z-50 whitespace-nowrap">
-              Sistem Katering Online
-            </div>
-          </div>
-        ) : (
-          <div
-            className={`px-6 py-3 border-b ${isDark ? 'bg-[#1C0B09]/40 border-[#60241E]/50' : 'bg-stone-50/60 border-stone-100'
-              }`}
-          >
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span className={`text-[11px] font-semibold ${isDark ? 'text-stone-300' : 'text-stone-600'}`}>
-                Sistem Katering Online (Aktif)
-              </span>
-            </div>
-          </div>
-        )}
-
         {/* Navigation Menus */}
-        <div className="flex-1 overflow-y-auto px-3 py-5 space-y-6 scrollbar-thin rounded-b-3xl">
+        <div className={`flex-1 overflow-y-auto px-3 py-4 space-y-6 scrollbar-thin ${isCollapsed ? 'rounded-[36px]' : 'rounded-3xl'}`}>
           {/* Main Menus */}
           <div>
             {!isCollapsed && (
@@ -376,30 +365,49 @@ export default function AdminLayout() {
               </p>
             )}
 
-            <nav className="space-y-1">
-              {mainMenus
-                .filter((menu) => !menu.superAdminOnly || user?.role === 'super_admin')
-                .map((menu) => {
+            <nav className="relative space-y-1">
+              {/* Sliding Stretch & Release Active Indicator */}
+              <div
+                aria-hidden="true"
+                className={`pointer-events-none absolute left-0 right-0 z-0 transition-all duration-150 ease-out ${isCollapsed
+                  ? 'mx-auto w-11 rounded-full'
+                  : 'rounded-full'
+                  } ${isDark
+                    ? 'bg-gradient-to-r from-[#95271D] to-[#60241E] shadow-md border border-[#F59E0B]/30'
+                    : 'bg-stone-900 shadow-xs'
+                  }`}
+                style={{
+                  top: `${indicatorStyle.top}px`,
+                  height: `${indicatorStyle.height}px`,
+                  opacity: indicatorStyle.opacity,
+                }}
+              />
+
+              {visibleMenus.map((menu, idx) => {
                   const Icon = menu.icon
                   const isPendingBadge = menu.badgeKey === 'pending_orders' && pendingOrdersCount > 0
                   const isActiveProductBadge = menu.badgeKey === 'active_products' && activeProductsCount > 0
 
                   return (
-                    <div key={menu.to} className="relative group">
+                    <div
+                      key={menu.to}
+                      ref={(el) => {
+                        navItemRefs.current[idx] = el
+                      }}
+                      className="relative group z-10"
+                    >
                       <NavLink
                         to={menu.to}
                         end={menu.end ?? menu.to === '/admin'}
                         className={({ isActive }) =>
-                          `group relative flex items-center rounded-xl transition-all ${isCollapsed
+                          `group relative flex items-center rounded-full transition-colors duration-150 ${isCollapsed
                             ? 'h-11 w-11 mx-auto justify-center'
                             : 'justify-between px-3.5 py-2.5 text-xs sm:text-sm font-semibold'
                           } ${isActive
-                            ? isDark
-                              ? 'bg-gradient-to-r from-[#95271D] to-[#60241E] text-white shadow-md border border-[#F59E0B]/30'
-                              : 'bg-stone-900 text-white shadow-xs'
+                            ? 'text-white'
                             : isDark
-                              ? 'text-stone-300 hover:bg-[#2D120F] hover:text-white'
-                              : 'text-stone-600 hover:bg-stone-100 hover:text-stone-950'
+                              ? 'text-stone-300 hover:bg-[#2D120F]/70 hover:text-white'
+                              : 'text-stone-600 hover:bg-stone-100/80 hover:text-stone-950'
                           }`
                         }
                       >
@@ -730,14 +738,14 @@ export default function AdminLayout() {
           MAIN CONTENT AREA (WITH SMOOTH OFFSET FOR FIXED SIDEBAR)
       ====================================================== */}
       <div
-        className={`transition-all duration-300 ease-in-out ${isCollapsed ? 'lg:pl-[108px]' : 'lg:pl-[252px] 2xl:pl-[316px]'
+        className={`pt-16 sm:pt-20 transition-all duration-300 ease-in-out ${isCollapsed ? 'lg:pl-[108px]' : 'lg:pl-[252px] 2xl:pl-[316px]'
           }`}
       >
         {/* =====================================================
-            TOP NAVBAR (STICKY BLUR HEADER)
+            TOP NAVBAR (FIXED FULL-WIDTH HEADER)
         ====================================================== */}
         <header
-          className={`sticky top-0 z-20 flex h-16 sm:h-20 items-center justify-between border-b px-3.5 sm:px-8 backdrop-blur-md transition-colors duration-300 ${isDark
+          className={`fixed top-0 left-0 right-0 z-40 flex h-16 sm:h-20 items-center justify-between border-b px-3.5 sm:px-8 backdrop-blur-md transition-colors duration-300 ${isDark
             ? 'border-[#60241E]/80 bg-[#1C0B09]/90 text-white'
             : 'border-stone-200/80 bg-white/90 text-stone-900'
             }`}
@@ -762,6 +770,26 @@ export default function AdminLayout() {
                 </span>
               )}
             </button>
+
+            {/* Brand / Logo (Desktop) */}
+            <Link to="/admin" className="hidden lg:flex items-center gap-2.5 shrink-0">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl">
+                <img src={LogoProfile} alt="Pawon Hara" className="h-9 w-9 object-contain" />
+              </div>
+              <div className="flex flex-col">
+                <span
+                  className={`font-dhaksinarga tracking-wide text-lg font-bold leading-none ${isDark ? 'text-white' : 'text-stone-900'
+                    }`}
+                >
+                  Pawon Hara
+                </span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-500 mt-0.5">
+                  Admin Panel
+                </span>
+              </div>
+            </Link>
+
+            <div className={`hidden lg:block h-7 w-px shrink-0 ${isDark ? 'bg-[#60241E]/80' : 'bg-stone-200'}`} />
 
             {/* Breadcrumb (Desktop) & Responsive Page Title */}
             <div className="min-w-0">
