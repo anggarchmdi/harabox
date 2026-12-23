@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { CSSProperties, FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { AxiosError } from 'axios'
@@ -13,19 +13,30 @@ import {
   Mail,
   MessageCircle,
   ShieldCheck,
+  ChevronLeft,
+  Sparkles,
   X,
 } from 'lucide-react'
 
 import { authService } from '../../services/auth.service'
 import { useAuthStore } from '../../stores/auth.store'
 import type { ApiErrorResponse } from '../../types/api'
-import TraditionalLoader from '../../components/ui/TraditionalLoader'
-import PawonHaraImg from '../../assets/PawonHara.webp'
 import BatikParang from '../../assets/batik-parang-gold.webp'
-import FooterCorner from '../../assets/footer-corner-gold.webp'
+import PawonHaraImg from '../../assets/PawonHara.webp'
 import { useSEO } from '../../hooks/useSEO'
+import './login.css'
 
 const REMEMBERED_EMAIL_KEY = 'harabox_remember_email'
+
+type SubmitState = 'idle' | 'loading' | 'success' | 'error'
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+const LOADING_STEPS = [
+  'Memverifikasi kredensial…',
+  'Mengamankan sesi…',
+  'Menyiapkan dapur admin…',
+]
 
 export default function LoginPage() {
   useSEO({
@@ -36,33 +47,42 @@ export default function LoginPage() {
   const navigate = useNavigate()
   const login = useAuthStore((state) => state.login)
 
-  const [email, setEmail] = useState('')
+  const [savedEmail] = useState(() => {
+    try {
+      return localStorage.getItem(REMEMBERED_EMAIL_KEY) ?? ''
+    } catch {
+      return ''
+    }
+  })
+  const [email, setEmail] = useState(savedEmail)
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(false)
-  const [isSavedEmail, setIsSavedEmail] = useState(false)
-  const [loading, setLoading] = useState(false)
-  const [loadingText, setLoadingText] = useState('Memproses Masuk...')
-  const [loadingSubtext, setLoadingSubtext] = useState('Sedang memverifikasi kredensial admin...')
+  const [rememberMe, setRememberMe] = useState(!!savedEmail)
+  const [isSavedEmail, setIsSavedEmail] = useState(!!savedEmail)
+  const [state, setState] = useState<SubmitState>('idle')
+  const [stepIndex, setStepIndex] = useState(0)
+  const [errorText, setErrorText] = useState('')
+  const [reveal, setReveal] = useState<{ x: number; y: number } | null>(null)
   const [showForgotModal, setShowForgotModal] = useState(false)
 
-  // Inisialisasi fitur 'Ingat Saya' saat halaman dimuat
+  const buttonRef = useRef<HTMLButtonElement>(null)
+  const busy = state !== 'idle'
+
+  // Teks status berganti selama loading
   useEffect(() => {
-    try {
-      const savedEmail = localStorage.getItem(REMEMBERED_EMAIL_KEY)
-      if (savedEmail) {
-        setEmail(savedEmail)
-        setRememberMe(true)
-        setIsSavedEmail(true)
-      }
-    } catch {
-    }
-  }, [])
+    if (state !== 'loading') return
+    const id = setInterval(
+      () => setStepIndex((i) => Math.min(i + 1, LOADING_STEPS.length - 1)),
+      900,
+    )
+    return () => clearInterval(id)
+  }, [state])
 
   const handleClearSavedEmail = () => {
     try {
       localStorage.removeItem(REMEMBERED_EMAIL_KEY)
     } catch {
+      // no-op
     }
     setEmail('')
     setRememberMe(false)
@@ -72,410 +92,459 @@ export default function LoginPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
+    if (busy) return
 
     const cleanEmail = email.trim()
-
     if (!cleanEmail || !password) {
       toast.error('Email dan password wajib diisi.')
       return
     }
 
+    setErrorText('')
+    setStepIndex(0)
+    setState('loading')
+
+    // Jeda minimum agar animasi morph terasa utuh
+    const minDelay = sleep(1600)
+
     try {
-      setLoading(true)
-      setLoadingText('Memproses Masuk...')
-      setLoadingSubtext('Sedang memverifikasi kredensial admin...')
-
-      const textTimer = setTimeout(() => {
-        setLoadingText('Menyiapkan Akses...')
-        setLoadingSubtext('Menghubungkan ke sistem manajemen HaraBox...')
-      }, 1200)
-
-      // Jeda minimum 2.4 detik agar animasi loading tampil anggun dan mantap (2-3 detik)
-      const minDelay = new Promise((resolve) => setTimeout(resolve, 2400))
-
-      let response: Awaited<ReturnType<typeof authService.login>>
-      try {
-        response = await authService.login({
-          email: cleanEmail,
-          password,
-        })
-      } catch (err) {
-        await minDelay
-        clearTimeout(textTimer)
-        throw err
-      }
-
+      const response = await authService.login({ email: cleanEmail, password })
       await minDelay
-      clearTimeout(textTimer)
 
-      // Proses logika 'Ingat Saya'
       try {
-        if (rememberMe) {
-          localStorage.setItem(REMEMBERED_EMAIL_KEY, cleanEmail)
-        } else {
-          localStorage.removeItem(REMEMBERED_EMAIL_KEY)
-        }
+        if (rememberMe) localStorage.setItem(REMEMBERED_EMAIL_KEY, cleanEmail)
+        else localStorage.removeItem(REMEMBERED_EMAIL_KEY)
       } catch {
         // no-op
       }
 
-      // Simpan session sesuai opsi rememberMe (persistent vs browser session)
-      login(response.data.user, response.data.token, rememberMe)
+      setState('success')
+      await sleep(950)
 
-      toast.success('Login berhasil. Mengalihkan ke dashboard...')
-
-      navigate('/admin', {
-        replace: true,
+      // Lingkaran hijau mengembang memenuhi layar dari posisi tombol
+      const rect = buttonRef.current?.getBoundingClientRect()
+      setReveal({
+        x: rect ? rect.left + rect.width / 2 : window.innerWidth / 2,
+        y: rect ? rect.top + rect.height / 2 : window.innerHeight / 2,
       })
-    } catch (error) {
-      const axiosError = error as AxiosError<ApiErrorResponse>
+      await sleep(750)
 
+      login(response.data.user, response.data.token, rememberMe)
+      toast.success('Login berhasil. Selamat datang!')
+      navigate('/admin', { replace: true })
+    } catch (error) {
+      await minDelay
+      const axiosError = error as AxiosError<ApiErrorResponse>
       const message =
         axiosError.response?.data?.message ??
         'Login gagal. Periksa kembali email dan password Anda.'
 
+      setErrorText(message)
+      setState('error')
       toast.error(message)
-    } finally {
-      setLoading(false)
+      await sleep(1500)
+      setState('idle')
     }
   }
 
+  const statusText =
+    state === 'loading'
+      ? LOADING_STEPS[stepIndex]
+      : state === 'success'
+        ? 'Berhasil! Mengalihkan ke dashboard…'
+        : state === 'error'
+          ? errorText
+          : ''
+
+  const inputClass =
+    'peer h-14 w-full rounded-2xl border border-transparent bg-[#FBF3E6] pl-11 pt-4 text-[15px] text-stone-900 outline-none transition-all duration-200 placeholder:text-transparent hover:border-amber-200 focus:border-[#F59E0B] focus:bg-white focus:shadow-[0_0_0_4px_rgba(245,158,11,0.15)] lg:border-stone-200 lg:bg-white disabled:cursor-not-allowed disabled:opacity-60'
+
+  const floatLabelClass =
+    'pointer-events-none absolute left-11 top-1/2 -translate-y-1/2 text-sm text-stone-500 transition-all duration-200 peer-focus:top-[15px] peer-focus:text-[11px] peer-focus:font-semibold peer-focus:tracking-wide peer-focus:text-[#D97706] peer-[:not(:placeholder-shown)]:top-[15px] peer-[:not(:placeholder-shown)]:text-[11px] peer-[:not(:placeholder-shown)]:font-semibold peer-[:not(:placeholder-shown)]:tracking-wide'
+
   return (
-    <div className="w-full z-10">
-      {/* Loading Overlay dengan TraditionalLoader Kendil Gerabah */}
-      {loading && (
-        <TraditionalLoader
-          fullScreen
-          variant="kendil"
-          theme="dark"
-          size="lg"
-          text={loadingText}
-          subtext={loadingSubtext}
-          showSteam={true}
-          showGlow={true}
-          showEmbers={true}
-          showBrandBadge={true}
+    <div className="relative z-10 grid min-h-[100dvh] w-full bg-white text-stone-900 lg:grid-cols-2">
+      {/* Full-screen success reveal */}
+      {reveal && (
+        <div
+          className="login-reveal fixed inset-0 z-[100]"
+          style={
+            {
+              '--rx': `${reveal.x}px`,
+              '--ry': `${reveal.y}px`,
+              background: `radial-gradient(circle at ${reveal.x}px ${reveal.y}px, #10B981 0%, #065F46 40%, #150705 100%)`,
+            } as CSSProperties
+          }
         />
       )}
 
-      {/* Centered Royal Card Layout (Proporsional, Anggun, & Seimbang) */}
-      <div className="relative w-full max-w-[440px] mx-auto">
-        {/* Glow ambient halus tepat di balik card */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-80 h-80 bg-[#F59E0B]/14 blur-3xl pointer-events-none rounded-full" />
+      {/* ===== Desktop brand panel ===== */}
+      <aside className="relative hidden overflow-hidden bg-[#FBF5EC] p-12 lg:flex lg:flex-col lg:justify-between">
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-multiply"
+          style={{ backgroundImage: `url(${BatikParang})`, backgroundRepeat: 'repeat', backgroundSize: '520px auto', filter: 'grayscale(1) contrast(0.6) brightness(1.4)' }}
+        />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,transparent_0%,#FBF5EC_70%)]" />
 
-        {/* Card Container Utama */}
-        <div className="relative overflow-hidden rounded-3xl border border-[#60241E]/90 bg-[#210D0B]/90 backdrop-blur-xl shadow-[0_25px_60px_rgba(0,0,0,0.8),0_0_35px_rgba(245,158,11,0.12),inset_0_1px_1px_rgba(245,158,11,0.25)]">
-          {/* Top Royal Accent Gradient Bar dengan Center Amber Beacon */}
-          <div className="relative h-1.5 w-full bg-gradient-to-r from-[#60241E] via-[#F59E0B] to-[#E77B49]">
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-2 bg-[#FEF3C7] blur-[2px] rounded-full opacity-80" />
+        <div className="login-rise relative flex items-center justify-between">
+          <Link to="/" className="flex items-center gap-3" title="Kembali ke Beranda Pawon Hara">
+            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1C0B09] shadow-md">
+              <img src={PawonHaraImg} alt="Maskot Pawon Hara" className="h-8 w-8 object-contain" />
+            </span>
+            <span className="text-base font-semibold text-stone-900">Pawon Hara</span>
+          </Link>
+          <span className="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-700">
+            Admin
+          </span>
+        </div>
+
+        <div className="login-rise relative flex justify-end pr-8" style={{ animationDelay: '120ms' }}>
+          <div className="relative flex h-64 w-64 items-center justify-center xl:h-72 xl:w-72">
+            <span className="absolute -inset-8 rounded-full border border-amber-300/40" />
+            <span className="absolute -inset-4 rounded-full border border-amber-300/60" />
+            <span className="absolute inset-0 rounded-full bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#E77B49] shadow-[0_30px_60px_-20px_rgba(231,123,73,0.7)]" />
+            <img src={PawonHaraImg} alt="" aria-hidden="true" className="relative w-[82%] drop-shadow-[0_12px_20px_rgba(60,15,10,0.35)]" />
+          </div>
+        </div>
+
+        <div className="relative">
+          <h2 className="login-rise text-5xl font-bold leading-[1.05] tracking-tight text-stone-900 xl:text-[56px]" style={{ animationDelay: '180ms' }}>
+            Dapur rapi,
+            <br />
+            pesanan lancar.
+          </h2>
+          <p className="login-rise mt-3 max-w-sm text-base leading-relaxed text-stone-500" style={{ animationDelay: '220ms' }}>
+            Kelola menu, pesanan, dan pelanggan Pawon Hara dari satu tempat.
+          </p>
+          <div className="login-rise mt-6 flex flex-wrap gap-2" style={{ animationDelay: '260ms' }}>
+            {['Pesanan real-time', 'Manajemen menu', 'Laporan harian'].map((t) => (
+              <span key={t} className="rounded-full bg-[#F1E6D6] px-3 py-1.5 text-xs font-medium text-stone-700">
+                {t}
+              </span>
+            ))}
+          </div>
+        </div>
+      </aside>
+
+      {/* ===== Form side ===== */}
+      <section className="relative flex flex-col bg-white">
+        {/* Mobile hero with wave */}
+        <div className="relative h-[290px] shrink-0 overflow-hidden bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#E77B49] lg:hidden">
+          <div
+            className="pointer-events-none absolute inset-0 opacity-25 mix-blend-soft-light"
+            style={{ backgroundImage: `url(${BatikParang})`, backgroundRepeat: 'repeat', backgroundSize: '420px auto' }}
+          />
+          <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-5">
+            <Link
+              to="/"
+              aria-label="Kembali ke beranda"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/30 text-[#1C0B09] backdrop-blur-sm transition hover:bg-white/50"
+            >
+              <ChevronLeft className="h-5 w-5" />
+            </Link>
+            <span className="rounded-full bg-[#1C0B09]/85 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-amber-300">
+              Admin
+            </span>
+          </div>
+          <div className="login-rise absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2">
+            <div className="relative flex h-36 w-36 items-center justify-center">
+              <span className="absolute -inset-3 rounded-full border border-white/40" />
+              <span className="absolute inset-0 rounded-full bg-white/25 backdrop-blur-sm" />
+              <img src={PawonHaraImg} alt="Maskot Pawon Hara" className="relative w-[86%] drop-shadow-[0_10px_16px_rgba(60,15,10,0.35)]" />
+            </div>
+          </div>
+          {/* wave */}
+          <svg className="absolute -bottom-px left-0 h-20 w-full" viewBox="0 0 400 80" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0,50 C90,95 170,0 260,28 C320,46 360,70 400,40 L400,80 L0,80 Z" fill="white" />
+          </svg>
+        </div>
+
+        <div className="relative mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center px-6 pb-8 pt-4 lg:px-0 lg:py-12">
+          <div className="text-center">
+            <span
+              className="login-rise hidden items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700 ring-1 ring-amber-200/60 lg:inline-flex"
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              Welcome
+            </span>
+            <h1
+              className="login-rise text-[28px] font-bold tracking-tight text-[#B45309] lg:mt-3 lg:text-[32px] lg:text-stone-900"
+              style={{ animationDelay: '120ms' }}
+            >
+              Selamat datang kembali
+            </h1>
+            <p className="login-rise mt-1.5 text-sm text-stone-500" style={{ animationDelay: '180ms' }}>
+              Masuk dengan akun administrator Anda.
+            </p>
           </div>
 
-          {/* Card Header dengan Watermark Motif Batik & Medali Logo Maskot */}
-          <div className="relative overflow-hidden pt-7 pb-5 px-6 sm:px-8 text-center border-b border-[#60241E]/60 bg-gradient-to-b from-[#2D120F]/80 to-[#210D0B]/60">
-            {/* Watermark Batik Parang Emas Keraton */}
-            <div
-              className="absolute inset-0 pointer-events-none opacity-[0.16] mix-blend-screen"
-              style={{
-                backgroundImage: `url(${BatikParang})`,
-                backgroundRepeat: 'repeat',
-                backgroundSize: '600px auto',
-              }}
-            />
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="relative mt-7 space-y-4" noValidate>
+            {/* Email */}
+            <div className="login-rise" style={{ animationDelay: '240ms' }}>
+              <div className="group relative">
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-stone-500 transition-colors group-focus-within:text-[#F59E0B]" />
+                <input
+                  id="email"
+                  type="email"
+                  placeholder="Alamat Email"
+                  value={email}
+                  onChange={(event) => {
+                    setEmail(event.target.value)
+                    if (isSavedEmail) setIsSavedEmail(false)
+                  }}
+                  className={`${inputClass} ${isSavedEmail ? 'pr-24' : 'pr-4'}`}
+                  autoComplete="email"
+                  disabled={busy}
+                  required
+                />
+                <label htmlFor="email" className={floatLabelClass}>
+                  Alamat Email
+                </label>
 
-            {/* Radial glow di belakang emblem */}
-            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-[#F59E0B]/20 blur-2xl pointer-events-none rounded-full" />
-            {/* Logo Maskot Pawon Hara (Tetap Menggunakan Logo Saat Ini, dengan Medali Halo Emas) */}
-            <div className="relative z-10 mb-3 inline-block">
-              <Link
-                to="/"
-                className="group relative block transition-transform"
-                title="Kembali ke Beranda Pawon Hara"
-              >
-                <div className="relative rounded-full p-1 bg-gradient-to-b from-[#F59E0B] via-[#E77B49] to-[#60241E] shadow-[0_0_25px_rgba(245,158,11,0.4)]">
-                  <div className="rounded-full bg-[#180806] p-2 ring-1 ring-[#F59E0B]/25">
-                    <img
-                      src={PawonHaraImg}
-                      className="w-18 h-18 sm:w-20 sm:h-20 object-contain drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)]"
-                      alt="Maskot Pawon Hara"
-                    />
-                  </div>
-                </div>
-              </Link>
-            </div>
-
-            {/* Judul & Keterangan */}
-            <div className="relative z-10">
-              <h1 className="text-2xl sm:text-[26px] font-dhaksinarga tracking-wide text-white drop-shadow-sm leading-tight">
-                Portal Admin Pawon Hara
-              </h1>
-              <p className="mt-1 text-xs text-amber-100/70 sm:text-sm max-w-xs mx-auto">
-                Gunakan akun administrator untuk mengakses panel kontrol & dapur.
-              </p>
-            </div>
-          </div>
-
-          {/* Form Area */}
-          <div className="p-6 sm:p-8 pt-5">
-            <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-              {/* Email Field */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="email"
-                    className="block text-xs font-semibold text-amber-100/80"
-                  >
-                    Alamat Email
-                  </label>
-
-                  {isSavedEmail && (
-                    <span className="inline-flex items-center gap-1 rounded bg-[#2D120F] border border-[#60241E] px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
-                      <span>Tersimpan</span>
-                      <button
-                        type="button"
-                        onClick={handleClearSavedEmail}
-                        className="text-stone-400 hover:text-amber-300 transition-colors"
-                        title="Hapus email tersimpan"
-                      >
-                        <X className="h-2.5 w-2.5" />
-                      </button>
-                    </span>
-                  )}
-                </div>
-
-                <div className="group relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400 transition-colors group-focus-within:text-[#F59E0B]">
-                    <Mail className="h-4.5 w-4.5" />
-                  </div>
-
-                  <input
-                    id="email"
-                    type="email"
-                    placeholder="admin@pawonhara.com"
-                    value={email}
-                    onChange={(event) => {
-                      setEmail(event.target.value)
-                      if (isSavedEmail) {
-                        setIsSavedEmail(false)
-                      }
-                    }}
-                    className="h-11 sm:h-12 w-full rounded-xl border border-[#4A1A15] bg-[#180806] pl-10.5 pr-4 text-sm text-white placeholder:text-stone-500 outline-none transition duration-150 hover:border-[#F59E0B]/50 focus:border-[#F59E0B] focus:bg-[#1A0907] focus:ring-2 focus:ring-[#F59E0B]/20 disabled:cursor-not-allowed disabled:opacity-60"
-                    autoComplete="email"
-                    disabled={loading}
-                    required
-                  />
-                </div>
-              </div>
-
-              {/* Password Field */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="password"
-                    className="block text-xs font-semibold text-amber-100/80"
-                  >
-                    Kata Sandi
-                  </label>
-                </div>
-
-                <div className="group relative">
-                  <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-stone-400 transition-colors group-focus-within:text-[#F59E0B]">
-                    <Lock className="h-4.5 w-4.5" />
-                  </div>
-
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Masukkan kata sandi"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    className="h-11 sm:h-12 w-full rounded-xl border border-[#4A1A15] bg-[#180806] pl-10.5 pr-11 text-sm text-white placeholder:text-stone-500 outline-none transition duration-150 hover:border-[#F59E0B]/50 focus:border-[#F59E0B] focus:bg-[#1A0907] focus:ring-2 focus:ring-[#F59E0B]/20 disabled:cursor-not-allowed disabled:opacity-60"
-                    autoComplete="current-password"
-                    disabled={loading}
-                    required
-                  />
-
-                  {/* Toggle Password Visibility */}
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((val) => !val)}
-                    disabled={loading}
-                    className="absolute inset-y-0 right-0 flex items-center px-3.5 text-stone-400 transition hover:text-amber-300 focus:outline-none"
-                    aria-label={
-                      showPassword
-                        ? 'Sembunyikan kata sandi'
-                        : 'Lihat kata sandi'
-                    }
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4.5 w-4.5" />
-                    ) : (
-                      <Eye className="h-4.5 w-4.5" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Options: Remember Me & Forgot Password */}
-              <div className="flex items-center justify-between pt-1">
-                <label className="group flex cursor-pointer select-none items-center gap-2">
-                  <div className="relative flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="peer h-4 w-4 appearance-none rounded border border-[#60241E] bg-[#180806] checked:border-[#F59E0B] checked:bg-[#F59E0B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/30"
-                    />
-                    <Check className="pointer-events-none absolute left-0.5 top-0.5 h-3 w-3 text-[#1C0B09] opacity-0 peer-checked:opacity-100 transition-opacity" />
-                  </div>
-
-                  <span className="text-xs sm:text-sm font-medium text-amber-100/80 group-hover:text-white transition-colors">
-                    Ingat saya
+                {isSavedEmail && (
+                  <span className="absolute right-3 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-full border border-emerald-500/25 bg-emerald-50 py-0.5 pl-2 pr-1 text-[10px] font-medium text-emerald-700">
+                    Tersimpan
+                    <button
+                      type="button"
+                      onClick={handleClearSavedEmail}
+                      className="rounded-full p-0.5 text-emerald-600/70 transition-colors hover:bg-emerald-100 hover:text-emerald-800"
+                      title="Hapus email tersimpan"
+                    >
+                      <X className="h-2.5 w-2.5" />
+                    </button>
                   </span>
+                )}
+              </div>
+            </div>
+
+            {/* Password */}
+            <div className="login-rise" style={{ animationDelay: '300ms' }}>
+              <div className="group relative">
+                <Lock className="pointer-events-none absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-stone-500 transition-colors group-focus-within:text-[#F59E0B]" />
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Kata Sandi"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  className={`${inputClass} pr-12`}
+                  autoComplete="current-password"
+                  disabled={busy}
+                  required
+                />
+                <label htmlFor="password" className={floatLabelClass}>
+                  Kata Sandi
                 </label>
 
                 <button
                   type="button"
-                  onClick={() => setShowForgotModal(true)}
-                  className="text-xs sm:text-sm font-medium text-amber-300 transition-colors hover:text-[#F59E0B]"
+                  onClick={() => setShowPassword((val) => !val)}
+                  disabled={busy}
+                  className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-xl text-stone-500 transition-all hover:bg-amber-50 hover:text-amber-600 focus:outline-none"
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
                 >
-                  Lupa kata sandi?
+                  <span key={String(showPassword)} className="login-status">
+                    {showPassword ? (
+                      <EyeOff className="h-[18px] w-[18px]" />
+                    ) : (
+                      <Eye className="h-[18px] w-[18px]" />
+                    )}
+                  </span>
                 </button>
-              </div>
-
-              {/* Submit Button */}
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="group flex h-11 sm:h-12 w-full items-center justify-center gap-2 rounded-xl transform active:scale-98 bg-gradient-to-r from-[#F59E0B] via-[#E77B49] to-[#F59E0B] bg-[length:200%_auto] hover:bg-right px-5 text-sm font-poppins tracking-wide font-black text-[#1C0B09] shadow-lg shadow-[#F59E0B]/25 hover:shadow-[#F59E0B]/40 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-[#F59E0B]/40 disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer"
-                >
-                  {loading ? (
-                    <>
-                      <svg
-                        className="h-4 w-4 animate-spin text-[#1C0B09]"
-                        xmlns="http://www.w3.org/2000/svg"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                      >
-                        <circle
-                          className="opacity-25"
-                          cx="12"
-                          cy="12"
-                          r="10"
-                          stroke="currentColor"
-                          strokeWidth="4"
-                        />
-                        <path
-                          className="opacity-75"
-                          fill="currentColor"
-                          d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"
-                        />
-                      </svg>
-                      <span>Memproses...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>Masuk ke Akun</span>
-                      <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-
-            {/* Bottom Section of Card */}
-            <div className="relative mt-6 pt-4">
-              {/* Garis Pembatas Emas Halus dengan Diamond Keraton */}
-              <div className="relative w-full flex items-center justify-center mb-3.5">
-                <div className="w-full h-px bg-gradient-to-r from-transparent via-[#F59E0B]/30 to-transparent" />
-                <div className="absolute w-2 h-2 rotate-45 bg-[#F59E0B]/70 shadow-[0_0_6px_#F59E0B]" />
-              </div>
-
-              {/* Security Badge */}
-              <div className="relative z-10 flex items-center justify-center gap-1.5 px-6 text-center">
-                <ShieldCheck className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                <span className="text-[11px] text-amber-100/70">
-                  Sesi terenkripsi & diawasi sistem keamanan Pawon Hara
-                </span>
-              </div>
-
-              {/* Corner Ornament Kiri Bawah (Menempel ala Footer) */}
-              <div className="absolute left-0 -translate-x-4 translate-y-4 bottom-0 pointer-events-none select-none z-0">
-                <img
-                  src={FooterCorner}
-                  alt=""
-                  aria-hidden="true"
-                  className="w-11 sm:w-12 h-auto opacity-75 drop-shadow-[0_2px_8px_rgba(245,158,11,0.25)]"
-                />
-              </div>
-
-              {/* Corner Ornament Kanan Bawah (Mirrored ala Footer) */}
-              <div className="absolute translate-x-4 translate-y-4 right-0 bottom-0 pointer-events-none select-none z-0">
-                <img
-                  src={FooterCorner}
-                  alt=""
-                  aria-hidden="true"
-                  className="w-11 sm:w-12 h-auto opacity-75 -scale-x-100 drop-shadow-[0_2px_8px_rgba(245,158,11,0.25)]"
-                />
               </div>
             </div>
-          </div>
-        </div>
-      </div>
 
-      {/* Forgot Password Modal Dialog */}
+            {/* Options */}
+            <div
+              className="login-rise flex items-center justify-between pt-1"
+              style={{ animationDelay: '360ms' }}
+            >
+              <label className="group flex cursor-pointer select-none items-center gap-2.5">
+                <span className="relative flex">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    disabled={busy}
+                    className="peer h-[18px] w-[18px] cursor-pointer appearance-none rounded-md border border-stone-300 bg-white transition-all checked:border-[#F59E0B] checked:bg-[#F59E0B] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#F59E0B]/40"
+                  />
+                  <Check
+                    strokeWidth={3.5}
+                    className="pointer-events-none absolute left-[3px] top-[3px] h-3 w-3 scale-50 text-white opacity-0 transition-all duration-200 peer-checked:scale-100 peer-checked:opacity-100"
+                  />
+                </span>
+                <span className="text-sm text-stone-600 transition-colors group-hover:text-stone-900">
+                  Ingat saya
+                </span>
+              </label>
+
+              <button
+                type="button"
+                onClick={() => setShowForgotModal(true)}
+                className="relative text-sm font-medium text-amber-600 transition-colors after:absolute after:-bottom-0.5 after:left-0 after:h-px after:w-full after:origin-right after:scale-x-0 after:bg-current after:transition-transform after:duration-300 hover:text-amber-700 hover:after:origin-left hover:after:scale-x-100"
+              >
+                Lupa kata sandi?
+              </button>
+            </div>
+
+            {/* Morphing submit button */}
+            <div className="login-rise pt-3" style={{ animationDelay: '420ms' }}>
+              <div className="relative flex justify-center">
+                {state === 'loading' && (
+                  <>
+                    <span className="morph-ring" />
+                    <span className="morph-ring morph-ring--late" />
+                  </>
+                )}
+
+                <button
+                  ref={buttonRef}
+                  type="submit"
+                  data-state={state}
+                  disabled={busy}
+                  aria-busy={state === 'loading'}
+                  className="morph-btn group cursor-pointer focus:outline-none focus-visible:ring-4 focus-visible:ring-[#F59E0B]/30"
+                >
+                  <span className="morph-label flex h-full items-center justify-center gap-2 whitespace-nowrap text-[15px] font-bold tracking-wide text-white">
+                    Masuk ke Dashboard
+                    <ArrowRight className="h-[18px] w-[18px] transition-transform duration-300 group-hover:translate-x-1" />
+                  </span>
+
+                  {/* Spinner */}
+                  <span className="morph-icon morph-icon--spinner">
+                    <svg className="morph-spinner h-8 w-8" viewBox="0 0 50 50" fill="none">
+                      <circle cx="25" cy="25" r="20" stroke="rgba(245,158,11,0.15)" strokeWidth="4" />
+                      <circle
+                        className="arc"
+                        cx="25"
+                        cy="25"
+                        r="20"
+                        stroke="url(#morphGrad)"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                      />
+                      <defs>
+                        <linearGradient id="morphGrad" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stopColor="#FBBF24" />
+                          <stop offset="100%" stopColor="#E77B49" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                    <span className="absolute inset-0 grid place-items-center">
+                      <span className="morph-dot h-2 w-2 rounded-full bg-[#F59E0B] shadow-[0_0_10px_#F59E0B]" />
+                    </span>
+                  </span>
+
+                  {/* Success */}
+                  <span className="morph-icon morph-icon--success">
+                    <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none">
+                      <path
+                        className="morph-draw"
+                        d="M5 12.5l4.5 4.5L19 7.5"
+                        stroke="white"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  </span>
+
+                  {/* Error */}
+                  <span className="morph-icon morph-icon--error">
+                    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none">
+                      <path
+                        className="morph-draw"
+                        d="M6 6l12 12M18 6L6 18"
+                        stroke="white"
+                        strokeWidth="3"
+                        strokeLinecap="round"
+                      />
+                    </svg>
+                  </span>
+                </button>
+              </div>
+
+              {/* Status text */}
+              <div className="mt-3 h-5 text-center" aria-live="polite">
+                {statusText && (
+                  <p
+                    key={statusText}
+                    className={`login-status text-xs font-medium ${
+                      state === 'error'
+                        ? 'text-rose-600'
+                        : state === 'success'
+                          ? 'text-emerald-600'
+                          : 'text-amber-700/80'
+                    }`}
+                  >
+                    {statusText}
+                  </p>
+                )}
+              </div>
+            </div>
+          </form>
+
+          <p className="login-rise mt-2 text-center text-xs text-stone-400" style={{ animationDelay: '480ms' }}>
+            Butuh bantuan?{' '}
+            <button type="button" onClick={() => setShowForgotModal(true)} className="font-semibold text-amber-700 hover:underline">
+              Hubungi Tim IT Pawon Hara
+            </button>
+          </p>
+        </div>
+
+        <footer className="flex items-center justify-center gap-1.5 pb-6 text-[11px] text-stone-400">
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+          © {new Date().getFullYear()} Pawon Hara · Koneksi terenkripsi
+        </footer>
+      </section>
+
+      {/* Forgot Password Modal */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-xs transition-opacity">
-          <div className="w-full max-w-sm rounded-2xl border border-[#60241E] bg-[#240E0C] p-6 shadow-2xl text-stone-100">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-stone-900/40 p-4 backdrop-blur-sm"
+          onClick={() => setShowForgotModal(false)}
+        >
+          <div
+            className="login-rise w-full max-w-sm rounded-3xl border border-stone-100 bg-white p-6 text-stone-900 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-start justify-between">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#2D120F] text-amber-400 border border-[#60241E]">
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-amber-200 bg-amber-50 text-amber-600">
                 <HelpCircle className="h-5 w-5" />
               </div>
               <button
                 type="button"
                 onClick={() => setShowForgotModal(false)}
-                className="rounded-lg p-1 text-stone-400 hover:bg-[#2D120F] hover:text-white transition-colors"
+                className="rounded-xl p-1.5 text-stone-400 transition-colors hover:bg-stone-100 hover:text-stone-900"
                 aria-label="Tutup"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-3.5">
-              <h3 className="text-base font-dhaksinarga tracking-wide text-white font-bold">
-                Pemulihan Kata Sandi
-              </h3>
-              <p className="mt-1.5 text-xs sm:text-sm text-amber-100/80 leading-relaxed">
-                Untuk keamanan operasional, pemulihan akun dan reset kata sandi dikonfirmasi langsung oleh Super Administrator Pawon Hara.
-              </p>
-            </div>
+            <h3 className="mt-4 text-lg font-bold text-stone-900">Pemulihan Kata Sandi</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-stone-500">
+              Demi keamanan, reset kata sandi dikonfirmasi langsung oleh Super Administrator
+              Pawon Hara. Kirim nama lengkap & email admin Anda melalui WhatsApp resmi.
+            </p>
 
-            <div className="mt-4 rounded-xl border border-[#60241E] bg-[#1C0B09] p-3 text-xs text-amber-100/80 space-y-1">
-              <p className="font-semibold text-amber-300">
-                Hubungi IT Support:
-              </p>
-              <p className="text-stone-400">
-                Kirimkan nama lengkap dan email admin Anda melalui WhatsApp resmi untuk verifikasi identitas.
-              </p>
-            </div>
-
-            <div className="mt-5 flex gap-2">
+            <div className="mt-6 flex gap-2">
               <button
                 type="button"
                 onClick={() => setShowForgotModal(false)}
-                className="flex-1 rounded-xl border border-[#60241E] bg-[#2D120F] py-2.5 text-xs font-semibold text-amber-100 transition-colors hover:bg-[#3B1814]"
+                className="flex-1 rounded-2xl border border-stone-200 bg-white py-3 text-sm font-semibold text-stone-700 transition-colors hover:bg-stone-50"
               >
                 Tutup
               </button>
-
               <a
                 href="https://wa.me/6285181758271?text=Halo%20Admin%20Pawon%20Hara,%20saya%20membutuhkan%20bantuan%20reset%20kata%20sandi%20portal%20admin."
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-gradient-to-r from-[#F59E0B] to-[#E77B49] py-2.5 text-xs font-bold text-[#1C0B09] shadow-md transition-all hover:brightness-110"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#F59E0B] to-[#E77B49] py-3 text-sm font-bold text-white shadow-lg shadow-[#F59E0B]/20 transition-all hover:brightness-110"
               >
-                <MessageCircle className="h-3.5 w-3.5" />
-                <span>WhatsApp IT</span>
+                <MessageCircle className="h-4 w-4" />
+                WhatsApp IT
               </a>
             </div>
           </div>

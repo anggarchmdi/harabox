@@ -1,0 +1,197 @@
+/* ==========================================================
+   Login Page – motion & morphing button
+   ========================================================== */
+
+/* ---------- Ambient aurora ---------- */
+@keyframes login-aurora {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(6%, -4%, 0) scale(1.08); }
+  66% { transform: translate3d(-5%, 5%, 0) scale(0.95); }
+}
+.login-aurora { animation: login-aurora 18s ease-in-out infinite; will-change: transform; }
+.login-aurora--slow { animation-duration: 26s; animation-direction: reverse; }
+
+/* ---------- Entry stagger ---------- */
+@keyframes login-rise {
+  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.login-rise { animation: login-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* ---------- Rotating gradient border ---------- */
+@property --login-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+@keyframes login-spin-angle { to { --login-angle: 360deg; } }
+.login-card-border {
+  background: conic-gradient(
+    from var(--login-angle),
+    transparent 0deg,
+    rgba(245, 158, 11, 0.55) 60deg,
+    transparent 120deg,
+    transparent 240deg,
+    rgba(231, 123, 73, 0.45) 300deg,
+    transparent 360deg
+  );
+  animation: login-spin-angle 8s linear infinite;
+}
+
+/* ---------- Morphing submit button ---------- */
+.morph-btn {
+  --morph-size: 3.25rem;
+  position: relative;
+  height: var(--morph-size);
+  width: 100%;
+  margin-inline: auto;
+  border-radius: 0.875rem;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    width 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+    border-radius 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+    background-color 0.4s ease,
+    box-shadow 0.4s ease,
+    transform 0.2s ease;
+  background-color: #F59E0B;
+  box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.morph-btn::before {
+  /* gradient sheen layer */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, #FBBF24 0%, #F59E0B 35%, #E77B49 70%, #F59E0B 100%);
+  background-size: 220% 100%;
+  background-position: 0% 50%;
+  transition: background-position 0.7s ease, opacity 0.4s ease;
+}
+.morph-btn:hover:not(:disabled)::before { background-position: 100% 50%; }
+.morph-btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 16px 36px -12px rgba(245, 158, 11, 0.8), inset 0 1px 0 rgba(255,255,255,0.35); }
+.morph-btn:active:not(:disabled) { transform: scale(0.97); }
+
+/* shine sweep on hover */
+.morph-btn::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: -60%;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.75s ease;
+  pointer-events: none;
+}
+.morph-btn:hover:not(:disabled)::after { left: 130%; }
+
+/* --- states --- */
+.morph-btn[data-state='loading'],
+.morph-btn[data-state='success'],
+.morph-btn[data-state='error'] {
+  width: var(--morph-size);
+  border-radius: 9999px;
+  cursor: default;
+}
+.morph-btn[data-state='loading'] { background-color: #2A100D; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35), 0 0 30px -4px rgba(245, 158, 11, 0.5); }
+.morph-btn[data-state='loading']::before { opacity: 0; }
+.morph-btn[data-state='success'] { background-color: #10B981; box-shadow: 0 0 0 6px rgba(16, 185, 129, 0.18), 0 12px 32px -8px rgba(16, 185, 129, 0.7); }
+.morph-btn[data-state='success']::before { opacity: 0; }
+.morph-btn[data-state='error'] { background-color: #E11D48; box-shadow: 0 0 0 6px rgba(225, 29, 72, 0.18), 0 12px 32px -8px rgba(225, 29, 72, 0.7); animation: morph-shake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) 0.45s both; }
+.morph-btn[data-state='error']::before { opacity: 0; }
+
+@keyframes morph-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+
+/* label layer */
+.morph-label {
+  transition: opacity 0.2s ease, transform 0.3s ease, filter 0.3s ease;
+}
+.morph-btn:not([data-state='idle']) .morph-label { opacity: 0; transform: scale(0.6); filter: blur(4px); }
+
+/* icon layers (spinner / check / x) */
+.morph-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.4);
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.morph-btn[data-state='loading'] .morph-icon--spinner,
+.morph-btn[data-state='success'] .morph-icon--success,
+.morph-btn[data-state='error'] .morph-icon--error {
+  opacity: 1;
+  transform: scale(1);
+  transition-delay: 0.35s;
+}
+
+/* spinner: two counter-rotating arcs */
+@keyframes morph-rotate { to { transform: rotate(360deg); } }
+@keyframes morph-dash {
+  0% { stroke-dasharray: 1 120; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 70 120; stroke-dashoffset: -20; }
+  100% { stroke-dasharray: 70 120; stroke-dashoffset: -88; }
+}
+.morph-spinner { animation: morph-rotate 1.4s linear infinite; }
+.morph-spinner circle.arc { animation: morph-dash 1.4s ease-in-out infinite; }
+.morph-spinner-inner { animation: morph-rotate 0.9s linear infinite reverse; }
+@keyframes morph-pulse-dot { 0%, 100% { transform: scale(0.6); opacity: 0.6; } 50% { transform: scale(1); opacity: 1; } }
+.morph-dot { animation: morph-pulse-dot 0.9s ease-in-out infinite; }
+
+/* check & x drawing */
+.morph-draw {
+  stroke-dasharray: 30;
+  stroke-dashoffset: 30;
+}
+.morph-btn[data-state='success'] .morph-draw,
+.morph-btn[data-state='error'] .morph-draw {
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.65, 0, 0.35, 1) 0.5s;
+  stroke-dashoffset: 0;
+}
+
+/* ripple ring around the button while loading */
+@keyframes morph-ring {
+  from { transform: scale(1); opacity: 0.55; }
+  to { transform: scale(1.9); opacity: 0; }
+}
+.morph-ring {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(245, 158, 11, 0.6);
+  animation: morph-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
+}
+.morph-ring--late { animation-delay: 0.8s; }
+
+/* full-screen success reveal */
+@keyframes login-reveal {
+  from { clip-path: circle(0% at var(--rx, 50%) var(--ry, 50%)); }
+  to { clip-path: circle(150% at var(--rx, 50%) var(--ry, 50%)); }
+}
+.login-reveal {
+  animation: login-reveal 0.85s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+/* status text under button */
+@keyframes login-fade-swap {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+.login-status { animation: login-fade-swap 0.35s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .login-aurora, .login-card-border, .login-rise, .morph-ring, .login-reveal { animation: none !important; }
+  .morph-btn, .morph-label, .morph-icon { transition-duration: 0.01ms !important; }
+}
