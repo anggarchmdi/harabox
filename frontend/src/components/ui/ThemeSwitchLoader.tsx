@@ -28,6 +28,7 @@ export default function ThemeSwitchLoader() {
       text={isLight ? 'Beralih ke Mode Terang...' : 'Beralih ke Mode Gelap...'}
       subtext="Menyelaraskan tema dan tampilan Pawon Hara"
       minDuration={500}
+      showOnce={false}
       onFinished={() => setActive(false)}
     />
   )

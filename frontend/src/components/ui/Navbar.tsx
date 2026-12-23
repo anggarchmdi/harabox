@@ -2,11 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import {
   ArrowUpRight,
-  Menu,
   Moon,
   ShoppingCart,
   Sun,
-  X,
 } from 'lucide-react'
 
 import PawonHaraImg from '../../assets/PawonHara.webp'
@@ -44,7 +42,6 @@ export default function Navbar() {
   const isDark = theme === 'dark'
 
   const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
 
   const isHome = location.pathname === '/'
   const isMenu = location.pathname === '/menu'
@@ -70,18 +67,6 @@ export default function Navbar() {
       window.removeEventListener('scroll', handleScroll)
     }
   }, [hasTransparentHero, location.pathname])
-
-  useEffect(() => {
-    setMobileOpen(false)
-  }, [location.pathname])
-
-  useEffect(() => {
-    document.body.style.overflow = mobileOpen ? 'hidden' : ''
-
-    return () => {
-      document.body.style.overflow = ''
-    }
-  }, [mobileOpen])
 
   return (
     <>
@@ -114,7 +99,6 @@ export default function Navbar() {
           ========================== */}
           <Link
             to="/"
-            onClick={() => setMobileOpen(false)}
             className="relative z-50 shrink-0 flex items-center gap-3 group"
           >
             <div>
@@ -267,7 +251,7 @@ export default function Navbar() {
           </div>
 
           {/* =========================
-              MOBILE ACTIONS (THEME TOGGLE + CART + MENU BUTTON)
+              MOBILE ACTIONS (THEME TOGGLE + CART) — navigasi mobile ada di BottomNav
           ========================== */}
           <div className="flex items-center gap-2 lg:hidden">
             {/* Mobile Theme Toggle */}
@@ -290,8 +274,7 @@ export default function Navbar() {
 
             <Link
               to="/cart"
-              onClick={() => setMobileOpen(false)}
-              className={`
+                className={`
                 relative z-50
                 flex w-8 h-8 md:h-11 md:w-11
                 items-center justify-center
@@ -316,276 +299,10 @@ export default function Navbar() {
               </span>
             </Link>
 
-            <button
-              type="button"
-              onClick={() => setMobileOpen((value) => !value)}
-              className={`
-                relative z-50
-                flex w-8 h-8 md:h-11 md:w-11
-                items-center justify-center
-                rounded-full
-                border
-                transition-all duration-300 cursor-pointer
-                ${isDark
-                  ? 'border-[#60241E] bg-[#2D120F] text-amber-300 shadow-md'
-                  : solidNavbar
-                    ? 'border-[#E6DACD] bg-white text-[#5C3831] shadow-sm'
-                    : 'border-white/20 bg-black/25 text-white'
-                }
-              `}
-              aria-label={
-                mobileOpen
-                  ? 'Tutup menu navigasi'
-                  : 'Buka menu navigasi'
-              }
-              aria-expanded={mobileOpen}
-            >
-              <span
-                className={`
-                  transition-all duration-300
-                  ${mobileOpen
-                    ? 'rotate-90 text-[#F59E0B]'
-                    : isDark
-                      ? 'rotate-0 text-amber-200'
-                      : 'rotate-0 text-[#5C3831]'
-                  }
-                `}
-              >
-                {mobileOpen ? (
-                  <X size={21} strokeWidth={2} />
-                ) : (
-                  <Menu size={21} strokeWidth={2} />
-                )}
-              </span>
-            </button>
           </div>
         </div>
       </header>
 
-      {/* =========================
-          MOBILE NAVIGATION DRAWER
-      ========================== */}
-      <div
-        className={`
-          fixed inset-0 z-40
-          transition-all duration-500
-          lg:hidden
-          ${isDark ? 'bg-[#1C0B09] text-stone-100' : 'bg-[#FBF7F2] text-[#2B120E]'}
-          ${mobileOpen
-            ? 'visible opacity-100'
-            : 'invisible opacity-0 pointer-events-none'
-          }
-        `}
-      >
-        <div className="flex min-h-full flex-col px-6 pb-8 pt-28">
-
-          {/* Small heading */}
-          <div
-            className={`
-              mb-8
-              transition-all duration-500
-              ${mobileOpen
-                ? 'translate-y-0 opacity-100'
-                : '-translate-y-3 opacity-0'
-              }
-            `}
-          >
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-[#F59E0B]">
-              Navigasi Katering
-            </p>
-
-            <p className={`mt-2 text-sm font-bold ${isDark ? 'text-white' : 'text-[#2B120E]'}`}>
-              Jelajahi Pawon Hara
-            </p>
-          </div>
-
-          {/* Mobile menu */}
-          <nav className="flex flex-col">
-            {navItems.map((item, index) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                onClick={() => setMobileOpen(false)}
-                className={({ isActive }) => `
-                  group relative
-                  py-5
-                  transition-all duration-500
-                  border-b ${isDark ? 'border-[#60241E]/60' : 'border-[#E6DACD]'}
-
-                  ${mobileOpen
-                    ? 'translate-x-0 opacity-100'
-                    : '-translate-x-5 opacity-0'
-                  }
-
-                  ${isActive
-                    ? 'text-[#F59E0B]'
-                    : isDark ? 'text-stone-200' : 'text-[#5C3831]'
-                  }
-                `}
-                style={{
-                  transitionDelay: mobileOpen
-                    ? `${index * 70 + 100}ms`
-                    : '0ms',
-                }}
-              >
-                {({ isActive }) => (
-                  <div className="flex items-center justify-between">
-                    <span
-                      className={`
-                        font-poppins tracking-wide text-md
-                        transition-all duration-300
-                        ${isActive
-                          ? 'font-bold text-[#F59E0B]'
-                          : isDark
-                            ? 'text-stone-200 group-hover:text-[#F59E0B] group-hover:translate-x-1'
-                            : 'text-[#5C3831] group-hover:text-[#D97706] group-hover:translate-x-1'
-                        }
-                      `}
-                    >
-                      {item.label}
-                    </span>
-
-                    {/* Active indicator */}
-                    <span
-                      className={`
-                        h-2.5 w-2.5
-                        rounded-full
-                        bg-[#F59E0B]
-                        transition-all duration-300
-                        ${isActive
-                          ? 'scale-100 opacity-100'
-                          : 'scale-0 opacity-0'
-                        }
-                      `}
-                    />
-                  </div>
-                )}
-              </NavLink>
-            ))}
-
-            <NavLink
-              to="/cart"
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) => `
-                group relative
-                py-5
-                transition-all duration-500
-                border-b ${isDark ? 'border-[#60241E]/60' : 'border-[#E6DACD]'}
-                ${mobileOpen
-                  ? 'translate-x-0 opacity-100'
-                  : '-translate-x-5 opacity-0'
-                }
-                ${isActive
-                  ? 'text-[#F59E0B]'
-                  : isDark ? 'text-stone-200' : 'text-[#5C3831]'
-                }
-              `}
-            >
-              {({ isActive }) => (
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <ShoppingCart size={22} className={isActive ? 'text-[#F59E0B]' : isDark ? 'text-stone-300' : 'text-[#5C3831]'} />
-                    <span
-                      className={`
-                        font-poppins tracking-wide text-md
-                        transition-all duration-300
-                        ${isActive
-                          ? 'font-bold text-[#F59E0B]'
-                          : isDark
-                            ? 'text-stone-200 group-hover:text-[#F59E0B] group-hover:translate-x-1'
-                            : 'text-[#5C3831] group-hover:text-[#D97706] group-hover:translate-x-1'
-                        }
-                      `}
-                    >
-                      Keranjang
-                    </span>
-                  </div>
-                  <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#F59E0B] px-2 text-xs font-black text-[#1C0B09] shadow-sm">
-                    {totalCartItems} menu
-                  </span>
-                </div>
-              )}
-            </NavLink>
-          </nav>
-
-          {/* =========================
-              MOBILE CTA
-          ========================== */}
-          {!isCartPage && (
-            <div
-              className={`
-                mt-auto pt-10
-                transition-all duration-500
-                ${mobileOpen
-                  ? 'translate-y-0 opacity-100'
-                  : 'translate-y-5 opacity-0'
-                }
-              `}
-              style={{
-                transitionDelay: mobileOpen ? '380ms' : '0ms',
-              }}
-            >
-              <Link
-                to="/menu#menu-list"
-                onClick={() => setMobileOpen(false)}
-                className="
-                  group flex w-full
-                  items-center justify-between
-                  rounded-2xl
-                  bg-gradient-to-r from-[#F59E0B] via-amber-400 to-[#E77B49]
-                  px-5 py-4
-                  text-[#1C0B09]
-                  shadow-lg shadow-[#F59E0B]/25
-                  transition-all duration-300
-                "
-              >
-                <div>
-                  <p className="text-xs font-bold text-[#60241E]">
-                    Siap pesan katering lezat?
-                  </p>
-
-                  <p className="mt-0.5 text-base font-black">
-                    Pesan Sekarang di Pawon Hara
-                  </p>
-                </div>
-
-                <span
-                  className="
-                    flex h-10 w-10
-                    items-center justify-center
-                    rounded-full
-                    bg-[#1C0B09]/15
-                    transition-transform duration-300
-                    group-hover:translate-x-1
-                  "
-                >
-                  <ArrowUpRight size={18} />
-                </span>
-              </Link>
-            </div>
-          )}
-
-          {/* Bottom branding */}
-          <div
-            className={`
-              mt-6 text-center
-              transition-all duration-500
-              ${mobileOpen
-                ? 'opacity-100'
-                : 'opacity-0'
-              }
-            `}
-            style={{
-              transitionDelay: mobileOpen ? '450ms' : '0ms',
-            }}
-          >
-            <p className={`text-xs font-semibold ${isDark ? 'text-amber-200/50' : 'text-[#8C6B62]'}`}>
-              Pawon Hara • Catering & Bento
-            </p>
-          </div>
-        </div>
-      </div>
     </>
   )
 }

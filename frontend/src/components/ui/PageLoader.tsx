@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import TraditionalLoader from './TraditionalLoader'
 import { useThemeStore } from '../../stores/theme.store'
@@ -17,7 +17,20 @@ export interface PageLoaderProps {
   onFinished?: () => void
   /** Visual theme override */
   theme?: 'light' | 'dark'
+  /**
+   * true (default): loader masuk tiap halaman hanya tampil sekali, yaitu saat halaman itu pertama kali dibuka.
+   * Halaman dibedakan lewat teks loader-nya (semua detail menu memakai teks yang sama, jadi dihitung satu halaman).
+   * Setelahnya, loader hanya muncul bila isLoading berubah dari false ke true (mis. aksi lacak pesanan).
+   * false: selalu tampil saat dipasang (dipakai untuk loader ganti tema & logout admin).
+   */
+  showOnce?: boolean
+  /** Kunci halaman untuk showOnce; default memakai teks loader */
+  onceKey?: string
 }
+
+// Daftar halaman (berdasarkan teks loader) yang loader masuknya sudah pernah tampil.
+// Disimpan di memori: refresh browser membuat semua loader tampil sekali lagi.
+const shownEntryLoaders = new Set<string>()
 
 /**
  * Pola Watermark Samar Batik Parang Emas Keraton (Selaras dengan Footer)
@@ -58,24 +71,36 @@ export function PageLoader({
   minDuration = 700,
   onFinished,
   theme: explicitTheme,
+  showOnce = true,
+  onceKey,
 }: PageLoaderProps) {
+  const entryKey = onceKey ?? text
   const storeTheme = useThemeStore((s) => s.theme)
   const isDark = (explicitTheme || storeTheme) === 'dark'
 
   const [mounted, setMounted] = useState(false)
-  const [shouldRender, setShouldRender] = useState(true)
+  // Ditentukan sekali saat dipasang: lewati loader masuk bila halaman ini sudah pernah menampilkannya
+  const [skipEntry] = useState(() => showOnce && shownEntryLoaders.has(entryKey))
+  const [shouldRender, setShouldRender] = useState(!skipEntry)
   const [isFadingOut, setIsFadingOut] = useState(false)
+  const wasLoading = useRef(isLoading)
+
+  useEffect(() => {
+    if (showOnce && !skipEntry) shownEntryLoaders.add(entryKey)
+  }, [showOnce, skipEntry, entryKey])
 
   useEffect(() => {
     setMounted(true)
   }, [])
 
   useEffect(() => {
-    if (isLoading) {
+    // Saat entry dilewati, tampilkan hanya untuk loading baru (false -> true), bukan loading awal halaman
+    if (isLoading && (!skipEntry || !wasLoading.current)) {
       setShouldRender(true)
       setIsFadingOut(false)
     }
-  }, [isLoading])
+    wasLoading.current = isLoading
+  }, [isLoading, skipEntry])
 
   useEffect(() => {
     let minTimePassed = false
