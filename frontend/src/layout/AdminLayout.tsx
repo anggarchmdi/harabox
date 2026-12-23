@@ -808,229 +808,209 @@ export default function AdminLayout() {
 
           {/* Right: Essential Action Controls & Profile */}
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            {/* Pending Orders Notification Pill (Desktop only to prevent mobile crowding) */}
+            {/* Pending Orders Pill */}
             {pendingOrdersCount > 0 && (
               <Link
                 to="/admin/orders"
-                className={`hidden md:inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold shadow-2xs transition ${isDark
-                  ? 'border border-red-900/60 bg-red-950/40 text-red-400 hover:bg-red-900/50'
-                  : 'border border-red-200 bg-red-50 text-red-700 hover:bg-red-100'
+                className={`hidden md:inline-flex h-10 items-center gap-2 rounded-full pl-2 pr-3.5 text-xs font-semibold transition ${isDark
+                  ? 'bg-rose-500/10 text-rose-300 ring-1 ring-rose-500/25 hover:bg-rose-500/15'
+                  : 'bg-rose-50 text-rose-700 ring-1 ring-rose-200 hover:bg-rose-100'
                   }`}
                 title="Pesanan baru yang menunggu konfirmasi"
               >
-                <ShoppingCart size={13} />
-                <span>{pendingOrdersCount} Pesanan Baru</span>
+                <span className="relative flex h-6 min-w-6 items-center justify-center rounded-full bg-rose-500 px-1.5 text-[11px] font-bold text-white">
+                  <span className="absolute inset-0 animate-ping rounded-full bg-rose-500/50" />
+                  <span className="relative">{pendingOrdersCount}</span>
+                </span>
+                <span>Pesanan baru</span>
               </Link>
             )}
 
-            {/* Notification Bell Button */}
-            <button
-              type="button"
-              onClick={() => setNotificationModalOpen(true)}
-              aria-label="Pengaturan Notifikasi Pesanan"
-              title="Notifikasi Pesanan (Web Push & Suara Bel)"
-              className={`group relative flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs ${isDark
-                ? 'border-[#60241E] bg-[#240E0C] text-amber-400 hover:border-amber-400 hover:bg-[#2D120F]'
-                : 'border-stone-200 bg-white text-amber-600 hover:border-amber-500 hover:bg-[#FAF0E4]'
+            {/* Grouped action pill */}
+            <div
+              className={`flex items-center gap-0.5 rounded-full p-1 ${isDark
+                ? 'bg-white/[0.04] ring-1 ring-white/[0.08]'
+                : 'bg-stone-100/80 ring-1 ring-stone-200/70'
                 }`}
             >
-              <Bell size={17} className="transition-transform duration-200 group-hover:scale-110" />
-              {/* Active Indicator Dot */}
-              <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
+              <button
+                type="button"
+                onClick={() => setNotificationModalOpen(true)}
+                aria-label="Pengaturan Notifikasi Pesanan"
+                title="Notifikasi Pesanan (Web Push & Suara Bel)"
+                className={`group relative flex h-8 w-8 items-center justify-center rounded-full transition-all cursor-pointer ${isDark
+                  ? 'text-stone-300 hover:bg-white/10 hover:text-amber-300'
+                  : 'text-stone-600 hover:bg-white hover:text-amber-600 hover:shadow-sm'
+                  }`}
+              >
+                <Bell size={16} className="transition-transform duration-300 group-hover:rotate-12" />
                 <span
-                  className={`animate-ping absolute inline-flex h-full w-full rounded-full opacity-75 ${isPushActive ? 'bg-emerald-400' : 'bg-amber-400'
-                    }`}
+                  className={`absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ${isDark ? 'ring-[#1C0B09]' : 'ring-stone-100'} ${isPushActive ? 'bg-emerald-500' : 'bg-amber-500'}`}
                 />
-                <span
-                  className={`relative inline-flex rounded-full h-2 w-2 ${isPushActive ? 'bg-emerald-500' : 'bg-amber-500'
-                    }`}
-                />
-              </span>
-            </button>
+              </button>
 
-            {/* Theme Toggle Button (Desktop only; on mobile accessible via Drawer or Profile) */}
-            <button
-              type="button"
-              onClick={(e) => toggleAdminThemeWithTransition(e)}
-              aria-label={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
-              title={isDark ? 'Mode Terang (Coklat Terang)' : 'Mode Gelap (Coklat Tua)'}
-              className={`hidden md:flex group relative h-10 w-10 items-center justify-center rounded-xl border transition-all duration-200 cursor-pointer shadow-2xs ${isDark
-                ? 'border-[#60241E] bg-[#240E0C] text-[#F59E0B] hover:border-[#F59E0B] hover:bg-[#2D120F]'
-                : 'border-stone-200 bg-white text-[#D97706] hover:border-[#D97706] hover:bg-[#FAF0E4]'
-                }`}
-            >
-              <span className="transition-transform duration-300 group-hover:rotate-45">
-                {isDark ? <Sun size={17} strokeWidth={2.2} /> : <Moon size={17} strokeWidth={2.2} />}
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={(e) => toggleAdminThemeWithTransition(e)}
+                aria-label={isDark ? 'Beralih ke mode terang' : 'Beralih ke mode gelap'}
+                title={isDark ? 'Mode Terang' : 'Mode Gelap'}
+                className={`group hidden md:flex h-8 w-8 items-center justify-center rounded-full transition-all cursor-pointer ${isDark
+                  ? 'text-stone-300 hover:bg-white/10 hover:text-amber-300'
+                  : 'text-stone-600 hover:bg-white hover:text-amber-600 hover:shadow-sm'
+                  }`}
+              >
+                <span className="transition-transform duration-500 group-hover:rotate-90">
+                  {isDark ? <Sun size={16} /> : <Moon size={16} />}
+                </span>
+              </button>
 
-            {/* Quick Visit Website (Desktop) */}
-            <Link
-              to="/menu"
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold shadow-2xs transition ${isDark
-                ? 'border-[#60241E] bg-[#240E0C] text-stone-300 hover:bg-[#2D120F] hover:text-white'
-                : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
-                }`}
-            >
-              <span>Website</span>
-              <ExternalLink size={13} className={isDark ? 'text-amber-200/50' : 'text-stone-400'} />
-            </Link>
+              <span className={`mx-1 hidden h-4 w-px md:block ${isDark ? 'bg-white/10' : 'bg-stone-300'}`} />
 
-            {/* Admin Profile Dropdown (Clean Responsive Avatar) */}
+              <Link
+                to="/menu"
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`hidden md:inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition ${isDark
+                  ? 'text-stone-300 hover:bg-white/10 hover:text-white'
+                  : 'text-stone-600 hover:bg-white hover:text-stone-900 hover:shadow-sm'
+                  }`}
+              >
+                Website
+                <ExternalLink size={12} className="opacity-60" />
+              </Link>
+            </div>
+
+            {/* Profile */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setProfileOpen((prev) => !prev)}
-                className={`flex items-center transition cursor-pointer ${isDark
-                  ? 'hover:bg-[#2D120F]'
-                  : 'hover:bg-stone-50'
-                  } sm:gap-2.5 sm:rounded-xl sm:border sm:p-1.5 sm:pl-3 sm:shadow-2xs ${isDark
-                    ? 'sm:border-[#60241E] sm:bg-[#240E0C]'
-                    : 'sm:border-stone-200/80 sm:bg-white'
-                  }`}
+                className={`flex items-center gap-2.5 rounded-full transition cursor-pointer sm:py-1 sm:pl-1 sm:pr-3 ${isDark
+                  ? 'sm:hover:bg-white/[0.06]'
+                  : 'sm:hover:bg-stone-100'
+                  } ${profileOpen ? (isDark ? 'sm:bg-white/[0.06]' : 'sm:bg-stone-100') : ''}`}
                 aria-label="Menu Profil Admin"
               >
-                <div className="hidden text-right sm:block">
-                  <p
-                    className={`text-xs font-bold truncate max-w-[130px] ${isDark ? 'text-white' : 'text-stone-950'
-                      }`}
+                <span className="relative">
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center overflow-hidden rounded-full ring-2 ${isDark ? 'bg-[#2D120F] ring-amber-500/30' : 'bg-amber-50 ring-amber-200'}`}
                   >
-                    {user?.name || 'Admin'}
-                  </p>
-                  <p className="text-[10px] font-medium text-emerald-500">Online</p>
-                </div>
+                    <img src={LogoProfile} className="h-full w-full object-cover" alt="Profile" />
+                  </span>
+                  <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ${isDark ? 'ring-[#1C0B09]' : 'ring-white'}`} />
+                </span>
 
-                <div
-                  className={`flex h-9 w-9 sm:h-8 sm:w-8 items-center justify-center rounded-full sm:rounded-lg overflow-hidden ring-2 ring-[#F59E0B]/30 hover:ring-[#F59E0B]/60 transition-all ${isDark ? 'bg-[#2D120F]' : 'bg-stone-100'
-                    }`}
-                >
-                  <img src={LogoProfile} className="h-full w-full object-cover" alt="Profile" />
-                </div>
+                <span className="hidden text-left leading-tight sm:block">
+                  <span className={`block max-w-[130px] truncate text-[13px] font-semibold ${isDark ? 'text-white' : 'text-stone-900'}`}>
+                    {user?.name || 'Admin'}
+                  </span>
+                  <span className={`block text-[11px] ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>
+                    {user?.role === 'super_admin' ? 'Super Admin' : 'Admin'}
+                  </span>
+                </span>
 
                 <ChevronDown
                   size={14}
-                  className={`hidden sm:block transition-transform duration-200 mr-1 ${isDark ? 'text-stone-400' : 'text-stone-400'
-                    } ${profileOpen ? 'rotate-180' : ''}`}
+                  className={`hidden sm:block text-stone-400 transition-transform duration-200 ${profileOpen ? 'rotate-180' : ''}`}
                 />
               </button>
 
               {/* Profile Menu Dropdown */}
-              {profileOpen && (
+              {profileOpen && (() => {
+                const item = `group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-[13px] font-medium transition cursor-pointer ${isDark
+                  ? 'text-stone-200 hover:bg-white/[0.05] hover:text-white'
+                  : 'text-stone-700 hover:bg-stone-100/80 hover:text-stone-950'
+                  }`
+                const tile = `flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition ${isDark
+                  ? 'bg-white/[0.05] text-stone-400 group-hover:bg-amber-500/15 group-hover:text-amber-300'
+                  : 'bg-stone-100 text-stone-500 group-hover:bg-amber-100 group-hover:text-amber-700'
+                  }`
+                const isSuper = user?.role === 'super_admin'
+                return (
                 <div
-                  className={`absolute right-0 top-full mt-2 w-60 overflow-hidden rounded-2xl border shadow-xl z-50 animate-in fade-in slide-in-from-top-1 duration-150 ${isDark
-                    ? 'border-[#60241E] bg-[#240E0C] text-white shadow-black/60'
-                    : 'border-stone-200 bg-white'
+                  className={`absolute right-0 top-full z-50 mt-2.5 w-72 origin-top-right overflow-hidden rounded-2xl p-1.5 shadow-2xl animate-in fade-in zoom-in-95 slide-in-from-top-1 duration-150 ${isDark
+                    ? 'bg-[#1F0C0A]/95 ring-1 ring-white/[0.08] shadow-black/60 backdrop-blur-xl'
+                    : 'bg-white/95 ring-1 ring-stone-200/80 shadow-stone-900/10 backdrop-blur-xl'
                     }`}
                 >
+                  {/* Header card */}
                   <div
-                    className={`border-b px-4 py-3 ${isDark ? 'border-[#60241E]/60 bg-[#1C0B09]' : 'border-stone-100 bg-stone-50/80'
+                    className={`relative overflow-hidden rounded-xl p-3.5 ${isDark
+                      ? 'bg-gradient-to-br from-amber-500/15 via-amber-500/[0.04] to-transparent'
+                      : 'bg-gradient-to-br from-amber-100 via-amber-50 to-white'
                       }`}
                   >
-                    <p className={`text-xs font-bold ${isDark ? 'text-white' : 'text-stone-950'}`}>
-                      {user?.name || 'Administrator'}
-                    </p>
-                    <p className={`text-[11px] truncate ${isDark ? 'text-stone-400' : 'text-stone-400'}`}>
-                      {user?.email || 'admin@pawonhara.com'}
-                    </p>
-                    <div
-                      className={`mt-2 flex items-center gap-1.5 text-[10px] font-semibold rounded-md px-2 py-0.5 ${user?.role === 'super_admin'
-                        ? isDark
-                          ? 'text-amber-400 bg-amber-950/40 border border-amber-800/50'
-                          : 'text-amber-700 bg-amber-50 border border-amber-200/60'
-                        : isDark
-                          ? 'text-emerald-400 bg-emerald-950/40 border border-emerald-800/50'
-                          : 'text-emerald-700 bg-emerald-50 border border-emerald-200/60'
+                    <div className="pointer-events-none absolute -right-6 -top-6 h-20 w-20 rounded-full bg-amber-400/20 blur-2xl" />
+                    <div className="relative flex items-center gap-3">
+                      <span className="relative shrink-0">
+                        <span className={`flex h-11 w-11 items-center justify-center overflow-hidden rounded-full ring-2 ${isDark ? 'bg-[#2D120F] ring-amber-500/40' : 'bg-white ring-amber-300'}`}>
+                          <img src={LogoProfile} className="h-full w-full object-cover" alt="" />
+                        </span>
+                        <span className={`absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 ring-2 ${isDark ? 'ring-[#1F0C0A]' : 'ring-white'}`} />
+                      </span>
+                      <div className="min-w-0">
+                        <p className={`truncate text-sm font-semibold ${isDark ? 'text-white' : 'text-stone-900'}`}>
+                          {user?.name || 'Administrator'}
+                        </p>
+                        <p className={`truncate text-xs ${isDark ? 'text-stone-400' : 'text-stone-500'}`}>
+                          {user?.email || 'admin@pawonhara.com'}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`relative mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold ${isSuper
+                        ? isDark ? 'bg-amber-500/15 text-amber-300' : 'bg-amber-500/15 text-amber-800'
+                        : isDark ? 'bg-emerald-500/15 text-emerald-300' : 'bg-emerald-500/15 text-emerald-800'
                         }`}
                     >
                       <ShieldCheck size={12} />
-                      <span>{user?.role === 'super_admin' ? 'Hak Akses Super Admin' : 'Hak Akses Admin Staf'}</span>
-                    </div>
+                      {isSuper ? 'Super Admin' : 'Admin Staf'}
+                    </span>
                   </div>
 
-                  <div className="p-1.5 space-y-0.5">
-                    {user?.role === 'super_admin' && (
-                      <Link
-                        to="/admin/users"
-                        onClick={() => setProfileOpen(false)}
-                        className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${isDark
-                          ? 'text-amber-300 hover:bg-[#2D120F] hover:text-white'
-                          : 'text-amber-800 hover:bg-stone-100 hover:text-stone-950'
-                          }`}
-                      >
-                        <Users size={14} className="text-amber-400" />
-                        <span>Kelola Akun Admin</span>
+                  {/* Menu */}
+                  <div className="mt-1.5 space-y-0.5">
+                    {isSuper && (
+                      <Link to="/admin/users" onClick={() => setProfileOpen(false)} className={item}>
+                        <span className={tile}><Users size={15} /></span>
+                        <span className="flex-1">Kelola Akun Admin</span>
                       </Link>
                     )}
-
-                    <Link
-                      to="/admin"
-                      onClick={() => setProfileOpen(false)}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${isDark
-                        ? 'text-stone-200 hover:bg-[#2D120F] hover:text-white'
-                        : 'text-stone-700 hover:bg-stone-100 hover:text-stone-950'
-                        }`}
-                    >
-                      <LayoutDashboard size={14} className={isDark ? 'text-stone-400' : 'text-stone-400'} />
-                      <span>Dashboard Utama</span>
+                    <Link to="/admin" onClick={() => setProfileOpen(false)} className={item}>
+                      <span className={tile}><LayoutDashboard size={15} /></span>
+                      <span className="flex-1">Dashboard Utama</span>
+                    </Link>
+                    <Link to="/menu" target="_blank" onClick={() => setProfileOpen(false)} className={item}>
+                      <span className={tile}><ExternalLink size={15} /></span>
+                      <span className="flex-1">Lihat Menu Publik</span>
                     </Link>
 
-                    <Link
-                      to="/menu"
-                      target="_blank"
-                      onClick={() => setProfileOpen(false)}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium transition ${isDark
-                        ? 'text-stone-200 hover:bg-[#2D120F] hover:text-white'
-                        : 'text-stone-700 hover:bg-stone-100 hover:text-stone-950'
-                        }`}
-                    >
-                      <ExternalLink size={14} className={isDark ? 'text-stone-400' : 'text-stone-400'} />
-                      <span>Lihat Menu Publik</span>
-                    </Link>
-
-                    {/* Quick Theme Switcher in Profile Menu */}
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        toggleAdminThemeWithTransition(e)
-                      }}
-                      className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-xs font-medium transition cursor-pointer ${isDark
-                        ? 'text-stone-200 hover:bg-[#2D120F] hover:text-white'
-                        : 'text-stone-700 hover:bg-stone-100 hover:text-stone-950'
-                        }`}
-                    >
-                      <div className="flex items-center gap-2.5">
-                        {isDark ? (
-                          <Sun size={14} className="text-[#F59E0B]" />
-                        ) : (
-                          <Moon size={14} className="text-[#D97706]" />
-                        )}
-                        <span>{isDark ? 'Mode Terang' : 'Mode Gelap'}</span>
-                      </div>
-                      <span className="text-[10px] font-bold text-amber-500 uppercase">
-                        {isDark ? 'Gelap' : 'Terang'}
+                    {/* Theme switch */}
+                    <button type="button" onClick={(e) => toggleAdminThemeWithTransition(e)} className={item} role="switch" aria-checked={isDark}>
+                      <span className={tile}>{isDark ? <Moon size={15} /> : <Sun size={15} />}</span>
+                      <span className="flex-1 text-left">Mode Gelap</span>
+                      <span className={`relative h-5 w-9 rounded-full transition-colors ${isDark ? 'bg-amber-500' : 'bg-stone-300'}`}>
+                        <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-all duration-300 ${isDark ? 'left-[18px]' : 'left-0.5'}`} />
                       </span>
                     </button>
-
-                    <div
-                      className={`my-1 border-t ${isDark ? 'border-[#60241E]/60' : 'border-stone-100'
-                        }`}
-                    />
-
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      disabled={isLoggingOut}
-                      className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-semibold text-red-500 transition disabled:opacity-50 cursor-pointer ${isDark ? 'hover:bg-red-950/30' : 'hover:bg-red-50'
-                        }`}
-                    >
-                      <LogOut size={14} />
-                      <span>{isLoggingOut ? 'Sedang Logout...' : 'Logout Keluar'}</span>
-                    </button>
                   </div>
+
+                  <div className={`mx-2 my-1.5 h-px ${isDark ? 'bg-white/[0.06]' : 'bg-stone-100'}`} />
+
+                  <button
+                    type="button"
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
+                    className={`group flex w-full items-center gap-3 rounded-xl px-2 py-2 text-[13px] font-medium text-rose-500 transition cursor-pointer disabled:opacity-50 ${isDark ? 'hover:bg-rose-500/10' : 'hover:bg-rose-50'}`}
+                  >
+                    <span className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${isDark ? 'bg-rose-500/10' : 'bg-rose-50'} group-hover:bg-rose-500 group-hover:text-white`}>
+                      <LogOut size={15} className="transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                    {isLoggingOut ? 'Sedang keluar…' : 'Keluar'}
+                  </button>
                 </div>
-              )}
+                )
+              })()}
             </div>
           </div>
         </header>

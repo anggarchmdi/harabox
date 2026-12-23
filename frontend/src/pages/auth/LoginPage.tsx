@@ -181,29 +181,59 @@ export default function LoginPage() {
       {/* ===== Desktop brand panel ===== */}
       <aside className="relative hidden overflow-hidden bg-[#FBF5EC] p-12 lg:flex lg:flex-col lg:justify-between">
         <div
-          className="pointer-events-none absolute inset-0 opacity-[0.22] mix-blend-multiply"
-          style={{ backgroundImage: `url(${BatikParang})`, backgroundRepeat: 'repeat', backgroundSize: '520px auto', filter: 'grayscale(1) contrast(0.6) brightness(1.4)' }}
+          className="pointer-events-none absolute inset-0 opacity-[0.45] mix-blend-multiply"
+          style={{ backgroundImage: `url(${BatikParang})`, backgroundRepeat: 'repeat', backgroundSize: '760px auto', filter: 'sepia(0.6) saturate(1.2) contrast(1.1)' }}
         />
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,transparent_0%,#FBF5EC_70%)]" />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_70%_45%,transparent_0%,#FBF5EC_85%)]" />
 
         <div className="login-rise relative flex items-center justify-between">
-          <Link to="/" className="flex items-center gap-3" title="Kembali ke Beranda Pawon Hara">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#1C0B09] shadow-md">
-              <img src={PawonHaraImg} alt="Maskot Pawon Hara" className="h-8 w-8 object-contain" />
+          <Link
+            to="/"
+            title="Kembali ke Beranda Pawon Hara"
+            className="group flex items-center gap-3 rounded-full bg-white/80 py-1.5 pl-1.5 pr-5 shadow-[0_8px_24px_-12px_rgba(120,53,15,0.35)] ring-1 ring-amber-900/5 backdrop-blur-md transition hover:bg-white"
+          >
+            <span className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-[#FBBF24] to-[#E77B49] p-[2px]">
+              <span className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-white">
+                <img
+                  src={PawonHaraImg}
+                  alt="Maskot Pawon Hara"
+                  className="h-8 w-8 object-contain transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"
+                />
+              </span>
             </span>
-            <span className="text-base font-semibold text-stone-900">Pawon Hara</span>
+            <span className="leading-tight">
+              <span className="block text-[15px] font-bold tracking-tight text-stone-900">Pawon Hara</span>
+              <span className="block text-[11px] font-medium text-stone-500">Admin Console</span>
+            </span>
           </Link>
-          <span className="rounded-full bg-amber-100 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] text-amber-700">
-            Admin
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/80 px-3 py-1.5 text-[11px] font-semibold text-stone-600 ring-1 ring-amber-900/5 backdrop-blur-md">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
+            Sistem online
           </span>
         </div>
 
         <div className="login-rise relative flex justify-end pr-8" style={{ animationDelay: '120ms' }}>
           <div className="relative flex h-64 w-64 items-center justify-center xl:h-72 xl:w-72">
-            <span className="absolute -inset-8 rounded-full border border-amber-300/40" />
-            <span className="absolute -inset-4 rounded-full border border-amber-300/60" />
+            <span className="login-breathe absolute -inset-16 rounded-full bg-[radial-gradient(circle,rgba(245,158,11,0.25),transparent_65%)]" />
+            <span className="login-spin absolute -inset-10 rounded-full border-2 border-dashed border-amber-400/40">
+              <span className="absolute -top-1.5 left-1/2 h-3 w-3 -translate-x-1/2 rounded-full bg-[#E77B49] shadow-[0_0_12px_#E77B49]" />
+            </span>
+            <span className="login-spin--rev absolute -inset-5 rounded-full border border-amber-300/70">
+              <span className="absolute -bottom-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-amber-500" />
+              <span className="absolute left-0 top-1/2 h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#FBBF24]" />
+            </span>
             <span className="absolute inset-0 rounded-full bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#E77B49] shadow-[0_30px_60px_-20px_rgba(231,123,73,0.7)]" />
-            <img src={PawonHaraImg} alt="" aria-hidden="true" className="relative w-[82%] drop-shadow-[0_12px_20px_rgba(60,15,10,0.35)]" />
+            <img src={PawonHaraImg} alt="" aria-hidden="true" className="login-float relative w-[82%] drop-shadow-[0_18px_24px_rgba(60,15,10,0.4)]" />
+
+            {/* floating badges */}
+            <span className="login-bob absolute -left-24 top-6 flex items-center gap-2 rounded-2xl bg-white/90 px-3 py-2 text-xs font-semibold text-stone-700 shadow-lg shadow-amber-900/10 backdrop-blur">
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-emerald-100 text-emerald-600">✓</span>
+              Pesanan dikonfirmasi
+            </span>
+            <span className="login-bob absolute -right-6 -bottom-2 flex items-center gap-2 rounded-2xl bg-white/90 px-3 py-2 text-xs font-semibold text-stone-700 shadow-lg shadow-amber-900/10 backdrop-blur" style={{ animationDelay: '1.2s' }}>
+              <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-amber-100">🍱</span>
+              +24 bento hari ini
+            </span>
           </div>
         </div>
 
@@ -211,7 +241,7 @@ export default function LoginPage() {
           <h2 className="login-rise text-5xl font-bold leading-[1.05] tracking-tight text-stone-900 xl:text-[56px]" style={{ animationDelay: '180ms' }}>
             Dapur rapi,
             <br />
-            pesanan lancar.
+            <span className="login-shimmer-text">pesanan lancar.</span>
           </h2>
           <p className="login-rise mt-3 max-w-sm text-base leading-relaxed text-stone-500" style={{ animationDelay: '220ms' }}>
             Kelola menu, pesanan, dan pelanggan Pawon Hara dari satu tempat.
@@ -231,8 +261,8 @@ export default function LoginPage() {
         {/* Mobile hero with wave */}
         <div className="relative h-[290px] shrink-0 overflow-hidden bg-gradient-to-br from-[#FBBF24] via-[#F59E0B] to-[#E77B49] lg:hidden">
           <div
-            className="pointer-events-none absolute inset-0 opacity-25 mix-blend-soft-light"
-            style={{ backgroundImage: `url(${BatikParang})`, backgroundRepeat: 'repeat', backgroundSize: '420px auto' }}
+            className="pointer-events-none absolute inset-0 opacity-45 mix-blend-soft-light"
+            style={{ backgroundImage: `url(${BatikParang})`, backgroundRepeat: 'repeat', backgroundSize: '620px auto' }}
           />
           <div className="absolute inset-x-0 top-0 flex items-center justify-between px-5 pt-5">
             <Link
@@ -248,9 +278,11 @@ export default function LoginPage() {
           </div>
           <div className="login-rise absolute left-1/2 top-[46%] -translate-x-1/2 -translate-y-1/2">
             <div className="relative flex h-36 w-36 items-center justify-center">
-              <span className="absolute -inset-3 rounded-full border border-white/40" />
-              <span className="absolute inset-0 rounded-full bg-white/25 backdrop-blur-sm" />
-              <img src={PawonHaraImg} alt="Maskot Pawon Hara" className="relative w-[86%] drop-shadow-[0_10px_16px_rgba(60,15,10,0.35)]" />
+              <span className="login-spin absolute -inset-4 rounded-full border-2 border-dashed border-white/50">
+                <span className="absolute -top-1 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rounded-full bg-white shadow-[0_0_10px_white]" />
+              </span>
+              <span className="login-breathe absolute inset-0 rounded-full bg-white/25 backdrop-blur-sm" />
+              <img src={PawonHaraImg} alt="Maskot Pawon Hara" className="login-float relative w-[86%] drop-shadow-[0_10px_16px_rgba(60,15,10,0.35)]" />
             </div>
           </div>
           {/* wave */}

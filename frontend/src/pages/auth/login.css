@@ -195,3 +195,32 @@
   .login-aurora, .login-card-border, .login-rise, .morph-ring, .login-reveal { animation: none !important; }
   .morph-btn, .morph-label, .morph-icon { transition-duration: 0.01ms !important; }
 }
+
+/* ---------- Living brand panel ---------- */
+@keyframes login-float { 0%,100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-14px) rotate(2deg); } }
+.login-float { animation: login-float 5s ease-in-out infinite; }
+
+@keyframes login-spin { to { transform: rotate(360deg); } }
+.login-spin { animation: login-spin 30s linear infinite; }
+.login-spin--rev { animation: login-spin 22s linear infinite reverse; }
+
+@keyframes login-breathe { 0%,100% { transform: scale(1); opacity: .55; } 50% { transform: scale(1.06); opacity: 1; } }
+.login-breathe { animation: login-breathe 4s ease-in-out infinite; }
+
+@keyframes login-batik-drift { from { background-position: 0 0; } to { background-position: 760px 380px; } }
+.login-batik { animation: login-batik-drift 90s linear infinite; }
+
+@keyframes login-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.login-bob { animation: login-bob 3.6s ease-in-out infinite; }
+
+@keyframes login-shimmer-text { to { background-position: 200% center; } }
+.login-shimmer-text {
+  background: linear-gradient(90deg, #1c1917 0%, #1c1917 40%, #D97706 50%, #1c1917 60%, #1c1917 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: login-shimmer-text 6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-float, .login-spin, .login-spin--rev, .login-breathe, .login-batik, .login-bob, .login-shimmer-text { animation: none !important; }
+}
