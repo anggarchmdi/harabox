@@ -503,7 +503,7 @@ export default function EditProduct() {
         <div className="mx-auto max-w-5xl space-y-6">
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+        <div className="arbora-reveal flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/admin/products')}
@@ -528,7 +528,7 @@ export default function EditProduct() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="arbora-reveal [--r:200ms] flex items-center gap-2">
           <button
             type="button"
             onClick={() => navigate('/admin/products')}
@@ -561,7 +561,7 @@ export default function EditProduct() {
         {/* Left Column: Product Info & Details (2 Cols) */}
         <div className="space-y-6 lg:col-span-2">
           {/* Main Info Card */}
-          <div className={`rounded-2xl border p-5 sm:p-7 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-2 rounded-2xl border p-5 sm:p-7 shadow-2xs ${
             isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className={`mb-5 flex items-center gap-2.5 border-b pb-4 ${
@@ -998,7 +998,7 @@ export default function EditProduct() {
           </div>
 
           {/* Add-on & Customization Card (1 Paket Menu) */}
-          <div className={`rounded-2xl border p-5 sm:p-7 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-3 rounded-2xl border p-5 sm:p-7 shadow-2xs ${
             isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className={`flex items-center justify-between border-b pb-5 ${
@@ -1515,7 +1515,7 @@ export default function EditProduct() {
           </div>
 
           {/* Visibility / Status Card */}
-          <div className={`rounded-2xl border p-5 sm:p-7 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-4 rounded-2xl border p-5 sm:p-7 shadow-2xs ${
             isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className="flex items-center justify-between">
@@ -1563,7 +1563,7 @@ export default function EditProduct() {
         {/* Right Column: Photo Management (1 Col) */}
         <div className="space-y-6">
           {/* Photo Card */}
-          <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-3 rounded-2xl border p-5 sm:p-6 shadow-2xs ${
             isDark ? 'border-[#60241E] bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className={`mb-4 flex items-center justify-between border-b pb-3 ${
@@ -1696,7 +1696,7 @@ export default function EditProduct() {
           </div>
 
           {/* Info Card */}
-          <div className={`rounded-2xl border p-4 ${
+          <div className={`animate-arbora-card stagger-4 rounded-2xl border p-4 ${
             isDark
               ? 'border-[#60241E] bg-[#240E0C] text-stone-300'
               : 'border-stone-200/90 bg-stone-50/80 text-stone-600'

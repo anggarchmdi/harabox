@@ -21,6 +21,7 @@ import Pagination from '../../../components/ui/Pagination'
 import ConfirmDeleteModal from '../../../components/admin/ConfirmDeleteModal'
 import { useThemeStore } from '../../../stores/theme.store'
 import useDebounce from '../../../hooks/useDebounce'
+import TypingText from '../../../components/ui/TypingText'
 
 function ProductTableSkeleton({ isDark }: { isDark: boolean }) {
   return (
@@ -230,14 +231,14 @@ export default function Products() {
       {/* Header */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <div className="flex items-center gap-2">
+          <div className="arbora-reveal flex items-center gap-2">
             <span className="flex h-2 w-2 rounded-full bg-red-600" />
             <p className={`text-xs font-bold uppercase tracking-wider ${isDark ? 'text-red-400' : 'text-red-600'}`}>
               Katalog Menu
             </p>
           </div>
           <h1 className={`mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight ${isDark ? 'text-white' : 'text-stone-950'}`}>
-            Katalog Produk Katering
+            <TypingText text="Katalog Produk Katering" speedMs={24} />
           </h1>
           <p className={`mt-1 text-xs sm:text-sm max-w-2xl ${isDark ? 'text-amber-100/70' : 'text-stone-500'}`}>
             Atur paket nasi box, kelola harga porsi, ketersediaan menu, dan deskripsi produk yang tampil di website.
@@ -247,7 +248,7 @@ export default function Products() {
         <button
           type="button"
           onClick={() => navigate('/admin/products/create')}
-          className="inline-flex items-center gap-2 rounded-xl bg-red-500 transform hover:scale-95 duration-300 hover:cursor-pointer px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-red-700 self-start sm:self-auto"
+          className="arbora-reveal [--r:200ms] inline-flex items-center gap-2 rounded-xl bg-red-500 transform hover:scale-95 duration-300 hover:cursor-pointer px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-red-700 self-start sm:self-auto"
         >
           <Plus size={15} />
           <span>Tambah Menu Baru</span>
@@ -255,7 +256,7 @@ export default function Products() {
       </div>
 
       {/* Search & Filters */}
-      <div className={`rounded-2xl border p-4 shadow-2xs space-y-3 ${
+      <div className={`animate-arbora-card stagger-2 rounded-2xl border p-4 shadow-2xs space-y-3 ${
         isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
       }`}>
         <div className="flex flex-col gap-3 lg:flex-row">

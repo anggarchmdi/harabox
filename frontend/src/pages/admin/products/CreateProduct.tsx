@@ -20,6 +20,7 @@ import { productService } from '../../../services/products.service'
 import { categoryService } from '../../../services/category.services'
 import { PageLoader } from '../../../components/ui/PageLoader'
 import { useThemeStore } from '../../../stores/theme.store'
+import TypingText from '../../../components/ui/TypingText'
 
 interface PackageAddonItem {
   id?: number
@@ -345,7 +346,7 @@ export default function CreateProduct() {
       />
       {/* Top Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+        <div className="arbora-reveal flex items-center gap-3">
           <button
             type="button"
             onClick={() => navigate('/admin/products')}
@@ -365,12 +366,12 @@ export default function CreateProduct() {
               <span className={isDark ? 'text-red-400' : 'text-red-700'}>Tambah Produk</span>
             </div>
             <h1 className={`text-xl sm:text-2xl font-bold tracking-tight ${isDark ? 'text-white' : 'text-stone-900'}`}>
-              Tambah Produk Baru
+              <TypingText text="Tambah Produk Baru" speedMs={24} />
             </h1>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="arbora-reveal [--r:200ms] flex items-center gap-2">
           <button
             type="button"
             onClick={() => navigate('/admin/products')}
@@ -404,7 +405,7 @@ export default function CreateProduct() {
         {/* Left Column: Product Info & Details (2 Cols) */}
         <div className="space-y-6 lg:col-span-2">
           {/* Main Info Card */}
-          <div className={`rounded-2xl border p-5 sm:p-7 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-2 rounded-2xl border p-5 sm:p-7 shadow-2xs ${
             isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className={`mb-5 flex items-center gap-2.5 border-b pb-4 ${
@@ -831,7 +832,7 @@ export default function CreateProduct() {
           </div>
 
           {/* Add-on & Customization Card (1 Paket Menu) */}
-          <div className={`rounded-2xl border p-5 sm:p-7 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-3 rounded-2xl border p-5 sm:p-7 shadow-2xs ${
             isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className={`flex items-center justify-between border-b pb-5 ${
@@ -1344,7 +1345,7 @@ export default function CreateProduct() {
           </div>
 
           {/* Visibility / Status Card */}
-          <div className={`rounded-2xl border p-5 sm:p-7 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-4 rounded-2xl border p-5 sm:p-7 shadow-2xs ${
             isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className="flex items-center justify-between">
@@ -1390,7 +1391,7 @@ export default function CreateProduct() {
         {/* Right Column: Image Upload & Tips (1 Col) */}
         <div className="space-y-6">
           {/* Photo Upload Card */}
-          <div className={`rounded-2xl border p-5 sm:p-6 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-3 rounded-2xl border p-5 sm:p-6 shadow-2xs ${
             isDark ? 'border-[#60241E]/80 bg-[#240E0C]' : 'border-stone-200/90 bg-white'
           }`}>
             <div className={`mb-4 flex items-center justify-between border-b pb-3 ${
@@ -1483,7 +1484,7 @@ export default function CreateProduct() {
           </div>
 
           {/* Quick Guidelines Card */}
-          <div className={`rounded-2xl border p-5 shadow-2xs ${
+          <div className={`animate-arbora-card stagger-4 rounded-2xl border p-5 shadow-2xs ${
             isDark
               ? 'border-amber-900/60 bg-gradient-to-br from-amber-950/30 to-orange-950/20 text-stone-200'
               : 'border-amber-200/60 bg-linear-to-br from-amber-50/50 to-orange-50/30 text-stone-700'
