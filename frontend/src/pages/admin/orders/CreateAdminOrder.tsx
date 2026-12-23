@@ -43,6 +43,7 @@ import {
 } from '../../../utils/payment'
 import { TimeInput24 } from '../../../components/ui/TimeInput24'
 import PageLoader from '../../../components/ui/PageLoader'
+import TypingText from '../../../components/ui/TypingText'
 
 function formatRupiah(value: string | number) {
   return new Intl.NumberFormat('id-ID', {
@@ -429,7 +430,7 @@ export default function CreateAdminOrder() {
       >
       {/* Top Header & Breadcrumb */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-[#352321]/40 dark:border-[#352321]/60">
-        <div className="space-y-1 w-full sm:w-auto">
+        <div className="arbora-reveal space-y-1 w-full sm:w-auto">
           <div className="flex items-center justify-between sm:justify-start gap-2">
             <Link
               to="/admin/orders"
@@ -450,7 +451,7 @@ export default function CreateAdminOrder() {
                 isDark ? 'text-white' : 'text-stone-900'
               }`}
             >
-              Input Pesanan Manual / Offline
+              <TypingText text="Input Pesanan Manual / Offline" speedMs={24} />
             </h1>
           </div>
           <p className="text-xs text-stone-500 dark:text-stone-400">
@@ -459,7 +460,7 @@ export default function CreateAdminOrder() {
         </div>
 
         {/* Live Top Summary Chips (Desktop Only) */}
-        <div className="hidden sm:flex items-center gap-2 self-stretch sm:self-auto">
+        <div className="arbora-reveal [--r:200ms] hidden sm:flex items-center gap-2 self-stretch sm:self-auto">
           <div
             className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs ${
               isDark
@@ -569,7 +570,7 @@ export default function CreateAdminOrder() {
             }`}
           >
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all ${
+              className={`animate-arbora-card stagger-2 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >
@@ -798,7 +799,7 @@ export default function CreateAdminOrder() {
           >
             {/* CARD 1: KERANJANG MENU TERPILIH */}
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all ${
+              className={`animate-arbora-card stagger-3 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >
@@ -989,7 +990,7 @@ export default function CreateAdminOrder() {
 
             {/* CARD 2: DATA PEMESAN & JADWAL ACARA */}
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
+              className={`animate-arbora-card stagger-4 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >
@@ -1131,7 +1132,7 @@ export default function CreateAdminOrder() {
 
             {/* CARD 3: PENGANTARAN & TOGGLE CUSTOM ONGKIR */}
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
+              className={`animate-arbora-card stagger-5 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >
@@ -1384,7 +1385,7 @@ export default function CreateAdminOrder() {
 
             {/* CARD 4: KASIR, STATUS PEMBAYARAN & SUBMIT */}
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
+              className={`animate-arbora-card stagger-6 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >

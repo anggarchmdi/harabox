@@ -37,6 +37,8 @@ import type { CalendarDayData, Order, CalendarItemBreakdown } from '../../../typ
 import { useThemeStore } from '../../../stores/theme.store'
 import PageLoader from '../../../components/ui/PageLoader'
 import { getWhatsAppInvoiceUrl } from '../../../utils/whatsappInvoice'
+import TypingText from '../../../components/ui/TypingText'
+import AnimatedNumber from '../../../components/ui/AnimatedNumber'
 
 const DAYS_HEADER_ID = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min']
 const DAYS_HEADER_FULL = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu']
@@ -188,7 +190,7 @@ export default function AdminOrdersCalendar() {
             TOP HEADER & ACTION BUTTONS
         ====================================================== */}
         <div className="flex flex-col justify-between gap-3.5 sm:flex-row sm:items-end">
-          <div className="space-y-1">
+          <div className="arbora-reveal space-y-1">
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-500 dark:text-amber-400/90 uppercase tracking-wider">
               <CalendarClock size={13} className="shrink-0" />
               <span>Operasional • Jadwal Pengiriman</span>
@@ -197,7 +199,7 @@ export default function AdminOrdersCalendar() {
             <h1 className={`text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight ${
               isDark ? 'text-white' : 'text-stone-950'
             }`}>
-              Kalender Pesanan Katering
+              <TypingText text="Kalender Pesanan Katering" speedMs={24} />
             </h1>
 
             <p className={`text-xs sm:text-sm max-w-2xl font-normal ${
@@ -207,7 +209,7 @@ export default function AdminOrdersCalendar() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="arbora-reveal [--r:200ms] flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => refetch()}
@@ -258,7 +260,7 @@ export default function AdminOrdersCalendar() {
         <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
           {/* Card 1: Total Orders */}
           <div
-            className={`rounded-2xl border p-3.5 sm:p-4.5 transition-all shadow-2xs ${
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-1 relative overflow-hidden rounded-2xl border p-3.5 sm:p-4.5 transition-all shadow-2xs ${
               isDark
                 ? 'bg-[#18100F] border-[#382321]'
                 : 'bg-white border-stone-200/90'
@@ -270,7 +272,7 @@ export default function AdminOrdersCalendar() {
               }`}>
                 Pesanan Bulan Ini
               </span>
-              <div className={`flex h-8 w-8 items-center justify-center rounded-xl border ${
+              <div className={`arbora-icon-pop flex h-8 w-8 items-center justify-center rounded-xl border ${
                 isDark
                   ? 'bg-amber-500/10 text-amber-400 border-amber-500/20'
                   : 'bg-amber-50 text-amber-600 border-amber-200'
@@ -281,7 +283,7 @@ export default function AdminOrdersCalendar() {
             <p className={`mt-2 text-xl sm:text-2xl lg:text-3xl font-extrabold font-mono tracking-tight ${
               isDark ? 'text-white' : 'text-stone-950'
             }`}>
-              {monthlySummary?.total_orders ?? 0}
+              <AnimatedNumber delay={260} value={monthlySummary?.total_orders ?? 0} />
             </p>
             <p className={`mt-1 text-[11px] sm:text-xs font-medium truncate ${
               isDark ? 'text-stone-400' : 'text-stone-500'
@@ -295,7 +297,7 @@ export default function AdminOrdersCalendar() {
 
           {/* Card 2: Total Portions / Boxes */}
           <div
-            className={`rounded-2xl border p-3.5 sm:p-4.5 transition-all shadow-2xs ${
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-2 relative overflow-hidden rounded-2xl border p-3.5 sm:p-4.5 transition-all shadow-2xs ${
               isDark
                 ? 'bg-[#18100F] border-[#382321]'
                 : 'bg-white border-stone-200/90'
@@ -307,7 +309,7 @@ export default function AdminOrdersCalendar() {
               }`}>
                 Total Box / Porsi
               </span>
-              <div className={`flex h-8 w-8 items-center justify-center rounded-xl border ${
+              <div className={`arbora-icon-pop flex h-8 w-8 items-center justify-center rounded-xl border ${
                 isDark
                   ? 'bg-amber-500/15 text-amber-400 border-amber-500/25'
                   : 'bg-amber-50 text-amber-600 border-amber-200'
@@ -318,7 +320,7 @@ export default function AdminOrdersCalendar() {
             <p className={`mt-2 text-xl sm:text-2xl lg:text-3xl font-extrabold font-mono tracking-tight ${
               isDark ? 'text-amber-400' : 'text-amber-600'
             }`}>
-              {monthlySummary?.total_portions ?? 0}{' '}
+              <AnimatedNumber delay={340} value={monthlySummary?.total_portions ?? 0} />{' '}
               <span className="text-xs sm:text-sm font-bold uppercase tracking-normal">Box</span>
             </p>
             <p className={`mt-1 text-[11px] sm:text-xs font-medium truncate ${
@@ -330,7 +332,7 @@ export default function AdminOrdersCalendar() {
 
           {/* Card 3: Revenue Estimate */}
           <div
-            className={`rounded-2xl border p-3.5 sm:p-4.5 transition-all shadow-2xs ${
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-3 relative overflow-hidden rounded-2xl border p-3.5 sm:p-4.5 transition-all shadow-2xs ${
               isDark
                 ? 'bg-[#18100F] border-[#382321]'
                 : 'bg-white border-stone-200/90'
@@ -342,7 +344,7 @@ export default function AdminOrdersCalendar() {
               }`}>
                 Estimasi Omzet
               </span>
-              <div className={`flex h-8 w-8 items-center justify-center rounded-xl border ${
+              <div className={`arbora-icon-pop flex h-8 w-8 items-center justify-center rounded-xl border ${
                 isDark
                   ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/25'
                   : 'bg-emerald-50 text-emerald-600 border-emerald-200'
@@ -353,7 +355,7 @@ export default function AdminOrdersCalendar() {
             <p className={`mt-2 text-lg sm:text-xl lg:text-2xl font-extrabold font-mono tracking-tight truncate ${
               isDark ? 'text-emerald-400' : 'text-emerald-700'
             }`}>
-              {formatRupiah(monthlySummary?.total_revenue ?? 0)}
+              <AnimatedNumber delay={420} value={Number(monthlySummary?.total_revenue ?? 0)} formatter={(v) => formatRupiah(Math.round(v))} />
             </p>
             <p className={`mt-1 text-[11px] sm:text-xs font-medium truncate ${
               isDark ? 'text-stone-400' : 'text-stone-500'
@@ -364,7 +366,7 @@ export default function AdminOrdersCalendar() {
 
           {/* Card 4: Top Menu Item */}
           <div
-            className={`rounded-2xl border p-3.5 sm:p-4.5 transition-all shadow-2xs ${
+            className={`animate-arbora-card arbora-card-hover arbora-sheen stagger-4 relative overflow-hidden rounded-2xl border p-3.5 sm:p-4.5 transition-all shadow-2xs ${
               isDark
                 ? 'bg-[#18100F] border-[#382321]'
                 : 'bg-white border-stone-200/90'
@@ -376,7 +378,7 @@ export default function AdminOrdersCalendar() {
               }`}>
                 Menu Terfavorit
               </span>
-              <div className={`flex h-8 w-8 items-center justify-center rounded-xl border ${
+              <div className={`arbora-icon-pop flex h-8 w-8 items-center justify-center rounded-xl border ${
                 isDark
                   ? 'bg-[#95271D]/20 text-rose-400 border-[#95271D]/40'
                   : 'bg-rose-50 text-rose-600 border-rose-200'
@@ -411,7 +413,7 @@ export default function AdminOrdersCalendar() {
             CALENDAR MAIN CARD & MONTH NAVIGATION
         ====================================================== */}
         <div
-          className={`rounded-2xl sm:rounded-3xl border shadow-sm overflow-hidden ${
+          className={`animate-arbora-card stagger-5 rounded-2xl sm:rounded-3xl border shadow-sm overflow-hidden ${
             isDark ? 'bg-[#18100F] border-[#382321]' : 'bg-white border-stone-200/90'
           }`}
         >

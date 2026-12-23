@@ -48,6 +48,7 @@ import OrderEditDiffModal, {
   type FieldDiffItem,
   type ItemSummaryDetail,
 } from '../../../components/admin/orders/OrderEditDiffModal'
+import TypingText from '../../../components/ui/TypingText'
 
 function formatRupiah(value: string | number) {
   return new Intl.NumberFormat('id-ID', {
@@ -810,7 +811,7 @@ export default function EditAdminOrder() {
         >
       {/* Top Header & Breadcrumb */}
       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-[#352321]/40 dark:border-[#352321]/60">
-        <div className="space-y-1 w-full sm:w-auto">
+        <div className="arbora-reveal space-y-1 w-full sm:w-auto">
           <div className="flex items-center justify-between sm:justify-start gap-2">
             <Link
               to="/admin/orders"
@@ -831,7 +832,7 @@ export default function EditAdminOrder() {
                 isDark ? 'text-white' : 'text-stone-900'
               }`}
             >
-              Edit Pesanan
+              <TypingText text="Edit Pesanan" speedMs={24} />
             </h1>
             <span className="font-mono text-sm sm:text-base font-bold text-[#D9534F] dark:text-[#E06A55] bg-red-50 dark:bg-[#261311] px-2 py-0.5 rounded-lg border border-red-200/50 dark:border-red-900/40">
               #{order.order_code}
@@ -843,7 +844,7 @@ export default function EditAdminOrder() {
         </div>
 
         {/* Live Top Summary Chips (Desktop Only) */}
-        <div className="hidden sm:flex items-center gap-2 self-stretch sm:self-auto">
+        <div className="arbora-reveal [--r:200ms] hidden sm:flex items-center gap-2 self-stretch sm:self-auto">
           <div
             className={`flex items-center gap-2 px-3 py-2 rounded-xl border text-xs ${
               isDark
@@ -953,7 +954,7 @@ export default function EditAdminOrder() {
             }`}
           >
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all ${
+              className={`animate-arbora-card stagger-2 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >
@@ -1182,7 +1183,7 @@ export default function EditAdminOrder() {
           >
             {/* CARD 1: KERANJANG MENU TERPILIH */}
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all ${
+              className={`animate-arbora-card stagger-3 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >
@@ -1373,7 +1374,7 @@ export default function EditAdminOrder() {
 
             {/* CARD 2: DATA PEMESAN & JADWAL ACARA */}
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
+              className={`animate-arbora-card stagger-4 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >
@@ -1510,7 +1511,7 @@ export default function EditAdminOrder() {
 
             {/* CARD 3: PENGANTARAN & TOGGLE CUSTOM ONGKIR */}
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
+              className={`animate-arbora-card stagger-5 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >
@@ -1763,7 +1764,7 @@ export default function EditAdminOrder() {
 
             {/* CARD 4: KASIR, STATUS PEMBAYARAN & SUBMIT */}
             <div
-              className={`rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
+              className={`animate-arbora-card stagger-6 rounded-2xl sm:rounded-3xl border p-4 sm:p-5 shadow-sm transition-all space-y-3.5 ${
                 isDark ? 'border-[#382321] bg-[#1A1211]' : 'border-stone-200/90 bg-white'
               }`}
             >

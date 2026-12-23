@@ -23,6 +23,7 @@ import OrderStatusBadge from '../../../components/admin/orders/OrderStatusBadge'
 import PaymentStatusBadge from '../../../components/admin/orders/PaymentStatusBadge'
 import ConfirmDeleteModal from '../../../components/admin/ConfirmDeleteModal'
 import ConfirmRestoreModal from '../../../components/admin/ConfirmRestoreModal'
+import TypingText from '../../../components/ui/TypingText'
 
 function formatRupiah(value: string | number) {
   return new Intl.NumberFormat('id-ID', {
@@ -178,7 +179,7 @@ export default function AdminOrdersTrash() {
       >
         {/* Header */}
         <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div className="space-y-1.5">
+          <div className="arbora-reveal space-y-1.5">
             <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
               <Trash2 size={11} />
               <span className="text-[10px] font-bold uppercase tracking-wider">
@@ -188,7 +189,7 @@ export default function AdminOrdersTrash() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <h1 className="text-xl sm:text-2xl 2xl:text-3xl font-bold tracking-tight">
-                Sampah Pesanan
+                <TypingText text="Sampah Pesanan" speedMs={24} />
               </h1>
               {pagination && (
                 <span
@@ -209,7 +210,7 @@ export default function AdminOrdersTrash() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <div className="arbora-reveal [--r:200ms] flex flex-wrap items-center gap-2 shrink-0">
             <Link
               to="/admin/orders"
               className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition active:scale-95 ${
@@ -240,7 +241,7 @@ export default function AdminOrdersTrash() {
 
         {/* Search Toolbar */}
         <div
-          className={`rounded-2xl border p-3 sm:p-4 ${
+          className={`animate-arbora-card stagger-2 rounded-2xl border p-3 sm:p-4 ${
             isDark
               ? 'border-[#382321] bg-[#1A1211]'
               : 'border-stone-200/90 bg-white shadow-2xs'
@@ -269,7 +270,7 @@ export default function AdminOrdersTrash() {
 
         {/* Main Content Area */}
         <div
-          className={`rounded-2xl border overflow-hidden ${
+          className={`animate-arbora-card stagger-3 rounded-2xl border overflow-hidden ${
             isDark
               ? 'border-[#382321] bg-[#1A1211]'
               : 'border-stone-200/90 bg-white shadow-2xs'
@@ -330,7 +331,7 @@ export default function AdminOrdersTrash() {
                       isDark ? 'divide-[#2A1816]' : 'divide-stone-100'
                     }`}
                   >
-                    {orders.map((order) => {
+                    {orders.map((order, rowIndex) => {
                       const retention = getRetentionInfo(order.deleted_at)
                       const itemsList = order.items || []
                       const totalPortions = itemsList.reduce(
@@ -341,7 +342,7 @@ export default function AdminOrdersTrash() {
                       return (
                         <tr
                           key={order.id}
-                          className={`transition-colors ${
+                          style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className={`arbora-row-in transition-colors ${
                             isDark ? 'hover:bg-[#201514]' : 'hover:bg-[#FAF8F5]/90'
                           }`}
                         >
@@ -501,12 +502,12 @@ export default function AdminOrdersTrash() {
 
               {/* Mobile Card View (< md) */}
               <div className={`md:hidden divide-y ${isDark ? 'divide-[#2A1816]' : 'divide-stone-100'}`}>
-                {orders.map((order) => {
+                {orders.map((order, rowIndex) => {
                   const retention = getRetentionInfo(order.deleted_at)
                   const itemsList = order.items || []
 
                   return (
-                    <div key={order.id} className="p-4 space-y-3">
+                    <div key={order.id} style={{ ['--i' as string]: Math.min(rowIndex, 12) }} className="arbora-row-in p-4 space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div>
                           <span
