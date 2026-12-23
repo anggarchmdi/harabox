@@ -171,7 +171,7 @@ export default function MascotGreeting() {
       {smokeKey > 0 && (
         <div
           key={`poof-${smokeKey}`}
-          className="fixed bottom-3 left-2 sm:bottom-5 sm:left-4 z-50 pointer-events-none"
+          className="fixed bottom-[calc(var(--bottom-nav-h)+0.5rem)] left-2 sm:left-4 lg:bottom-5 z-50 pointer-events-none"
           aria-hidden="true"
         >
           <svg
@@ -243,7 +243,7 @@ export default function MascotGreeting() {
       <div
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
-        className={`fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-300 ease-out ${
+        className={`fixed bottom-[calc(var(--bottom-nav-h)+0.75rem)] left-3 sm:left-5 lg:bottom-5 z-40 flex flex-col items-start gap-2 pointer-events-none transition-opacity duration-300 ease-out ${
           isVisible ? 'opacity-100' : 'opacity-0'
         }`}
       >
